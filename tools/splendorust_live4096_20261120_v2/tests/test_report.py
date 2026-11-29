@@ -1,0 +1,63 @@
+"""Post-exit report formatting and two-chart fixture; never a playing result."""
+from copy import deepcopy
+from datetime import datetime,timezone
+from pathlib import Path
+import pytest
+from tools.splendorust_live4096_20261120_v2 import report,acceptance,common as c
+
+
+def inputs():
+    candidate=dict(score=.54,ci95=[.49,.59],seats=[.55,.53])
+    analysis=dict(decision=dict(look=dict(pairs=400,score=.54,lower=.501,upper=.579),
+        classification='proven_better',stop_reason='superiority'),elo=27.85,adjusted_elo_interval=[.69,55.35],
+        per_candidate=dict(larger_r0=deepcopy(candidate),larger_r1=deepcopy(candidate)),
+        outcome=dict(adoption_consideration_supported=True),
+        pooled_descriptive=dict(historical_gates=dict(score_at_least_55=False,ordinary_lower_above_50=True,each_seat_at_least_50=True)))
+    accepted=dict(games=800,parallel_play_seconds=16*3600,move_timings_seconds=acceptance.timing_summary([.5,1,2,3,4,5]),
+        timeout_forfeits=1,serial_replay_games=8,serial_replay_decisions=400)
+    summary=dict(games=800);claim=dict(unix_origin=1000.)
+    exited=dict(time=datetime.fromtimestamp(1000.+20*3600,tz=timezone.utc).isoformat())
+    return analysis,accepted,summary,exited,claim
+
+
+def test_report_facts_include_total_and_play_only_time():
+    value=report.facts(*inputs())
+    assert value['play_games_per_hour']==50 and value['total_seconds']==20*3600
+    assert value['serial_reference_hours']==800/19 and value['play_speedup_vs_19_games_per_hour']==50/19
+
+
+def test_elo_endpoints_and_unbounded_labels():
+    assert report.elo_label('negative_infinity')=='-infinity'
+    assert report.elo_label('positive_infinity')=='+infinity'
+    assert report.elo_label(None)=='unbounded'
+
+
+def test_report_rejects_mismatched_accepted_sample():
+    values=list(inputs());values[2]['games']=400
+    with pytest.raises(ValueError):report.facts(*values)
+
+
+@pytest.mark.parametrize('classification',['proven_better','proven_worse','unresolved'])
+def test_all_report_outcomes_are_careful_and_signposted(classification):
+    data=report.facts(*inputs());data['classification']=classification
+    if classification!='proven_better':data['outcome']['adoption_consideration_supported']=False
+    text=report.markdown(data,[Path('score.png'),Path('timing.png')])
+    for phrase in ('What this result establishes','The next step','The broader picture','EF8A','512','19-games/h',
+        'timeout forfeits','not a separate superiority proof' if classification=='proven_better' else 'No automatic promotion'):
+        assert phrase in text
+    assert 'superhuman' in text and text.count('![')==2
+
+
+def test_report_cannot_begin_without_actual_exit_evidence(tmp_path,monkeypatch):
+    monkeypatch.setattr(c,'OUT',tmp_path);monkeypatch.setattr(c,'PLAN',tmp_path/'freeze.json')
+    (tmp_path/'freeze.json').write_text('{}')
+    with pytest.raises(FileNotFoundError):report.load_completed()
+
+
+def test_at_most_two_standalone_readable_figures(tmp_path):
+    paths=report.charts(tmp_path,report.facts(*inputs()))
+    assert len(paths)==2 and all(p.suffix=='.png' and p.stat().st_size>10000 for p in paths)
+    from PIL import Image
+    for path in paths:
+        with Image.open(path) as image:
+            assert image.size[0]>=1200 and image.size[1]>=600
