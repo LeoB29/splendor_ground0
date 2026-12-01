@@ -1,3 +1,213 @@
+## Recovery R2 RUNNING: operational cell PASSED, main block 1 playing — 1 December 2026, 14:22–15:52 Paris
+
+- R2 launched at 14:22 on prepared02 (frozen stage 1d23f81c…) after the user's own "Yes, relaunch".
+  - Request PREP/live_recovery_20261201/scientific_driver02/driver_request.json c05254e7…; receipt f9a91204…; observer pid 13444, driver pid 66868.
+  - Fresh 168 h phase clock from 14:22:18, so the live phase ends at the latest 8 Dec 14:22. The model cutoff (14 Dec 20:09) and the total cutoff (16 Dec 20:09) are unchanged.
+- Progress:
+  - actual_endpoints passed at 14:27: exit 0, custody passed, peak RSS about 0.9 GB.
+  - actual_endpoints_audit passed at 14:28.
+  - operational_play_e0000 started at 14:28:46. It got past R1's failure point: config.json, ready.json, the epoch and the four lanes exist under PREP/live_recovery_20261201/live_r02/cells/operational.
+  - All four lanes loaded their models. The first operational moves were written at 14:31 (games operational_0000_s1 and operational_0001_s0), with dispatch move_clock perf_counter and status ACTIVE.
+- Operational cell PASSED end to end (first real run of every previously unexercised path):
+  - operational_play_e0000 paused cleanly at 14:32 (planned pause; checkpoint written; original deadlines unchanged; peak owned RSS 2.5 GB);
+  - operational_audit_e0000 passed 14:33:57; operational_play_e0001 resumed 14:35 and completed all 8 games at 14:46 (peak RSS 3.0 GB);
+  - operational_audit_e0001 passed 14:54:49 (464 move files, saved epoch);
+  - operational_replay paused after 1 decision at 15:00 (planned replay pause), operational_replay_resume_0007 passed 15:36:57 (464 exact decisions, 0 retries, 0 replacements);
+  - operational_block passed 15:47:02 (8 whole games, 464 exact decisions).
+- main_00_play_e0000 started 15:48:37; first main moves by 15:51 (games main_0000_s0/s1, main_0001_s0). All phase stderr logs empty so far.
+- Active watching stopped at 15:52 (advisor's choice; the run stops itself fail-closed). Expect up to about 72 h of main play at about 50 games/h, with a look every 400 games; the sequential rules may stop it earlier.
+- Memory before the launch: free commit about 10.7 GB (Firefox about 12 GB). Expected run use is a few GB, but the margin is smaller than the 14.5 GB noted earlier.
+- After the driver closes: `acceptance_recovery.record(<request item>)` writes PREP/live_recovery_20261201/recovery_acceptance_scientific_driver02.json.
+- Do not open any coordinator.sqlite. No reboot; keep Windows Update paused. Freeze discipline as in the section below.
+
+## Recovery R1 FAILED at its first cell write (no move); attempt 02 FROZEN, R2 awaiting the user's go-ahead — 1 December 2026, 12:37–13:30 Paris
+
+- R1: launched at 12:37 on prepared01 after the user's "Yes, launch it".
+  - Request PREP/live_recovery_20261201/scientific_driver/driver_request.json 74ab601f…, receipt c2164ff2…; observer pid 58048, driver pid 37788.
+  - Both endpoint phases passed: 12:37 and 12:42.
+  - At 12:44:15 the first operational play phase was refused at control.create_cell writing config.json, with "CYCLE2: New evidence boundary".
+  - Cause: the frozen cycle publisher (tools/splendorust_cycle2_20261125/common.py publish) admits only the cycle OUT, PREP and the three original stage roots. The recovery live OUT, outputs/splendorust_cycle2_live_recovery_20261201_01, was outside them. smoke01 had written only under PREP, and the first review missed it.
+  - Nothing ran: no lane, token, move or game. The R1 OUT has only empty cells/ and cells/operational; leave them as evidence. All processes exited cleanly.
+  - Record: PREP/live_recovery_20261201/failed_recovery01.json 4561bd0c….
+- Fix (attempt 02):
+  - declared edit: OUT = PREP/live_recovery_20261201/live_r02;
+  - numbered driver folders;
+  - acceptance accepts scientific_driverNN;
+  - new test that every output path is publishable (14 tests pass).
+- prepared02:
+  - plan d40a55b6…;
+  - contract 8f106d3d… (digest 766ae1d0…);
+  - FROZEN stage prepared02/scientific_freeze.json 1d23f81c…;
+  - approval PREP/reviews/live_recovery_20261201_scientific_contract02.json f04a67ee….
+- smoke02 passed: games identical to smoke01, 210 moves, clean exits.
+- Second review: "APPROVE WITH NON-BLOCKING NOTES", no blocking findings. This time the reviewer listed every write and path check across the 177-file live import closure.
+  - Residual risk is unchanged: the operational cell's pause, audit, replay, block, look and acceptance paths have never run for real.
+- R2 launch (needs the user's own go-ahead): run `& '<scratchpad>\launch_recovery_r2.ps1'` in tab c1.
+  - It prepares PREP/live_recovery_20261201/scientific_driver02/driver_request.json, which starts a fresh 168 h phase clock, and launches immediately.
+  - After the driver closes: `acceptance_recovery.record(<request item>)` writes PREP/live_recovery_20261201/recovery_acceptance_scientific_driver02.json.
+- Freeze discipline:
+  - no .py edits or additions in the recovery package or the four downstream packages;
+  - do not move or delete the bound R1 folder (PREP/live_recovery_20261201/scientific_driver) or any failed evidence;
+  - no reboot; keep Windows Update paused.
+
+## Live clock-domain recovery BUILT, TRIALLED and APPROVED (not launched) — 1 December 2026, about 12:30 Paris
+
+The user approved the plan and the build ("Yes, plan the fix"; then "Build the recovery here with the recommended choices?" → "Yes, build it here"). The recommended choices were:
+- a fresh 168 h live phase from the recovery launch, never past the model cutoff (14 Dec 20:09) or the total cutoff (16 Dec 20:09);
+- no reboot until the live stage ends;
+- the advisor builds it, with an independent reviewer.
+
+Design and status: docs/engineering/cycle2_live_clock_recovery_plan_20261201.md (§9).
+
+- Package `tools/splendorust_cycle2_live_recovery_20261201/`:
+  - It is the frozen live package plus the downstream `database.py`, copied with declared edits only (`recovery_bridge.EDITS`). 21 of the 31 copies are byte-identical, and there are 6 new modules.
+  - All move clocks use perf_counter: tokens, deadlines, database meta, receipts, observations, replay tokens and pause snapshots.
+  - Release and phase cutoffs stay on time.monotonic.
+  - The database schema is renamed `cooperative_pause_coordinator_perf_counter_v1`, and tokens carry `move_clock`.
+- Tests: tests/test_recovery_clock.py, 13 passed, with real clocks. One test shows the original database refusing a real receipt checked right after a move. That was a second, latent bug.
+- PREP/live_recovery_20261201/:
+  - failed_attempt.json 2f9d2ca6…;
+  - prepared01/implementation_plan.json 458421d4…;
+  - prepared01/scientific_contract.json (digest 46623fdd…);
+  - prepared01/scientific_freeze.json dffd7e1e… (FROZEN);
+  - approval record PREP/reviews/live_recovery_20261201_scientific_contract01.json a0da4354…;
+  - smoke01/: a real trial, 4 lanes × 1 complete game on unreserved engineering seeds, 210 admitted moves, 3–6 s per move, clean exits.
+- Independent review: "APPROVE WITH NON-BLOCKING NOTES", no blocking findings.
+  - Residual risk: the operational cell's pause/resume, audit, replay, block, look and acceptance paths have never run for real. They are clock-consistent by review; any other bug would fail closed inside the excluded operational cell.
+- NOT launched; the user's go-ahead is needed. Launch from Terminal-panel tab c1 (unsandboxed), from the repo root, right after preparing the request, because the 168 h phase clock starts at `request`:
+  1. `C:\Users\leoba\anaconda3\python.exe -B -m tools.splendorust_cycle2_live_recovery_20261201.prepare_recovery request "<abs>\outputs\splendorust_cycle2_preparation_20261125_01\live_recovery_20261201\prepared01\scientific_freeze.json"`. It prints the driver_request item.
+  2. `C:\Users\leoba\anaconda3\python.exe -B -m tools.splendorust_cycle2_live_recovery_20261201.launcher launch --request "<abs>\...\live_recovery_20261201\scientific_driver\driver_request.json" --sha256 <sha from step 1>`.
+  3. After the driver closes: `acceptance_recovery.record(<driver_request item>)` writes PREP/live_recovery_20261201/recovery_acceptance.json.
+- Freeze discipline until the run ends. Any of the following stops the run:
+  - an edit to any .py in the recovery package or the four `*_downstream_20261129` packages;
+  - a change to the bound failed-attempt evidence or to the bound older docs (the live4096 and sixworld512 engineering docs, future_training_rules, docs/strategy/splendorust_second_learning_cycle_20261125.md);
+  - a reboot.
+  Keep Windows Update paused past 8 Dec (Patch Tuesday).
+
+## collection4096 bulk game records DELETED, records kept — 1 December 2026, 11:17-11:27 Paris
+
+The user asked to delete the three collection4096 corpus folders while keeping track of the research. They answered "Yes, delete them" to "Delete the 71 GB of collection4096 game records now (permanent)?".
+
+- Script and receipts: outputs/storage_cleanup_20261201_01/ (cleanup.py, plan.json, inventory.jsonl.gz listing every file kept or deleted, deleted.jsonl, result.json).
+- Folders:
+  - splendorust_collection4096_20261115_01
+  - splendorust_collection4096_recovery_20261116_01
+  - splendorust_collection4096_resume_20261118_02
+- Deleted: only collection/cells/*/worker/cell/** (games, model_replays, targets, assignments, warmup) and worker/runtime/*.jsonl. That is 208 cells, 1,402,569 files and 70.8 GiB; 76.0 GB were freed and C: now has 136.6 GB free.
+- Kept: all 11,892 other files (0.68 GiB):
+  - freezes, plans, executions, audits, acceptance, qualification, launch, training_union and final_audit;
+  - per-cell execution, owner, result and worker_result files;
+  - every seed-registry-glob JSON, including all 441 files that cycle 2's one-time seed scan read. Future seed-collision scans therefore still see these seeds.
+  - Verified afterwards: 0 kept files missing.
+- Why safe: of the 1,227 cycle-2 contract and result JSONs, only reservation01/seed_registry.json (the one-time 25 Nov scan) names these folders. The cycle-2 code borrows only process helpers from the collection4096 code under tools/, which stays.
+- Lost: the raw per-game training data behind training4096. The teacher can no longer be retrained or re-audited from raw games. Its checkpoints and all results are elsewhere and remain.
+
+## Live stage STOPPED at its first move (clock-check bug); training PASSED — 1 December 2026, 10:12 Paris
+
+Found at 10:50 by the Claude Code advisor during a storage check: no Python process was running. The machine did not reboot (last boot 23 Nov 10:52).
+
+- Training passed at 09:57. Both models were trained, committed (commit_both_models/worker/all_models_committed.json) and evaluated offline. Result: PREP/training/downstream_c201_01/scientific_driver/driver_result.json, status passed.
+- Live stage: actual_endpoints and actual_endpoints_audit passed (10:08-10:09). operational_play_e0000 started at 10:10.
+- At 10:12:23 lane 2 failed on the first decision of game operational_0001_s0, ply 0, with "CYCLE2: Same qualified monotonic/performance hardware clock domain". Lanes 1 and 3 then stopped ("Failed or unknown decisions cannot resume"). The epoch, the live driver (10:12:25) and the coordinator (10:12:36, "Failed or alien driver result stops succession") all failed closed, as designed.
+- Cause: a deterministic bug. tools/splendorust_cycle2_live_downstream_20261129/clock.py, admitted_start(), requires time.get_clock_info('monotonic').implementation == time.get_clock_info('perf_counter').implementation. The route runs on anaconda Python 3.12.7. On Windows with Python up to 3.12, monotonic is GetTickCount64() and perf_counter is QueryPerformanceCounter(); Python 3.13 made both QueryPerformanceCounter. So the check can never pass on this interpreter.
+  - The later check start <= time.perf_counter_ns() < end also mixes the two clocks, and would fail too.
+  - The pre-launch checks evidently never ran the real admitted-decision path on this interpreter.
+  - It was not caused by the advisor's storage scans or by Defender load.
+- No live game was played: the refused decision came before any search. Nothing was deleted.
+- Evidence (read only):
+  - DATA_LIVE = outputs/splendorust_cycle2_live_20261125_01/cells/operational/epoch_0000/ (failure.json, lane_*/failure.json; never open coordinator.sqlite);
+  - PREP/live/downstream_c201_01/scientific_driver/ (driver_result.json, observed_driver_exit.json, work/phases/operational_play_e0000/stderr.log);
+  - PREP/downstream_c201_01/scientific_driver/driver_result.json.
+- Clocks remaining: model cutoff 14 Dec 20:09 Paris (model_deadline_utc 1797275348); total 16 Dec 20:09.
+- Fix plan (1 Dec, not yet approved or built): docs/engineering/cycle2_live_clock_recovery_plan_20261201.md. It uses one move-clock domain (perf_counter), a new recovery package and a real unmocked smoke run, and leaves decisions D1-D3 to the user.
+- Next: any recovery must be a new versioned package with no retry inside the failed one. It must not modify the failed packages or their evidence. Its preparation must run the real admitted-decision path on the real interpreter. Keep no reboot for now: the tokens' clock_domain is bound to the current boot id.
+- The "no .py edits until the route ends" rule no longer blocks new, separate recovery files: the route has ended (failed).
+
+## Downstream coordinator LAUNCHED — 1 December 2026, 00:53 Paris (training running)
+
+The user gave the go-ahead ("Factorio closed and updates paused, launch it"). The Claude Code advisor launched it from the unsandboxed Terminal-panel tab c1.
+
+- Pre-launch checks: commit 42.1/65.8 GB; C: 62.5 GB free; no Python process running; Factorio closed; driver_request.json sha256 976a0d55... confirmed.
+- Launch receipt: PREP/downstream_c201_01/scientific_driver/launch_receipt.json, sha256 c54364557740cb391a8cfb9e4194aabc32af125fcc26adf3f3afb1e0e02dd9a2, status launched, outside_transient_job true.
+- Processes: coordinator observer pid 52724; coordinator (queue) pid 69528.
+- Progress (Paris time, 1 Dec):
+  - 00:53:50 predecessor_stopped.json: the self-stopped 29 Nov queue was admitted.
+  - 00:53:57 collection_waiting.json: waiting on the c201 request 9d48aeda...
+  - 00:54:03 collection_closed.json.
+  - 00:55:20 intents/training.json: collection accepted; training request PREP/training/downstream_c201_01/scientific_driver/driver_request.json, sha256 5c6f8c7e...
+  - 00:55:24 training launch receipt. Training observer pid 11640; training driver pid 61500.
+  - 00:55:55 the first phase (training_cache) worker, pid 26572, started.
+  - At about 00:57 every stderr log was empty.
+- Next stages, all automatic: training (up to about 2 days), then the binding review, then live.
+- Keep in place until the route ends:
+  - Free 15-20 GB more disk before the live phase.
+  - No reboot and no sleep; Windows Update stays paused.
+  - No .py edits in the four downstream packages or the recovery helpers.
+  - Never open any coordinator.sqlite directly.
+
+## Downstream coordinator for the c201 collection BUILT, APPROVED and PREPARED (not launched) — 30 November 2026, 19:10-22:30 Paris
+
+The user chose the Claude Code advisor to build it ("You build it here") and approved running the preparation checks ("Yes, run them"). The coordinator launch still needs the user's explicit go-ahead.
+
+- Code: the untracked candidate tools/splendorust_cycle2_downstream_20261129 (plus its training/live/binding downstream packages), adapted to admit the self-stopped 29 Nov queue (handover.verify_stopped_queue) and to wait on and admit the completed c201 collection (queue.accepted_collection re-runs the c137, c157 and c201 comparisons). New qualify.py. 69 downstream tests passed. Details: docs/engineering/cycle2_downstream_c201_adaptation_20261130.md.
+- FROZEN SOURCES: every approved stage binds all four downstream packages through candidate_sources(), which globs *.py. Add or edit NO .py file in those packages or the recovery helpers until the route finishes (about 2 weeks), or every later stage check fails closed. The packages are untracked in git; never git clean.
+- Four fresh read-only Claude reviewers, all "APPROVE WITH NON-BLOCKING NOTES": code; training contracts; binding connector and review contracts; coordinator contract. Records: PREP/reviews/downstream_c201_*_contract01.json.
+- Frozen stages, under PREP/downstream_c201_01/:
+  - training/qualification_freeze.json ac66b035...
+  - training/scientific_freeze.json 28dc9526...
+  - binding_connector/stage_freeze.json 98278283...
+  - binding/stage_freeze.json b1caf526...
+  - queue/stage_freeze.json cad9f086...
+  - queue/configuration.json 2bb79fd8...
+- Preparation runs:
+  - Trainer qualification PREP/training/downstream_c201_01/actual_qualification02 PASSED (66 s). Attempt 01 only published request.json, then hit MemoryError in validate_request: system commit was 69.7/71.8 GB (Firefox about 23 GB, Factorio about 5 GB). It is preserved.
+  - Connector binding_connector/actual_connector01: passed_qualification.
+  - Negative binding review binding/actual_negative01 refused invalid inputs, clean.
+- LAUNCH REQUEST (prepared, NOT launched): PREP/downstream_c201_01/scientific_driver/driver_request.json, sha256 976a0d55c12e769817fc152f69b5edad80f1059e48aa216c28a48d5441c70aa9. Launch from the repo root in an unsandboxed terminal (tab c1):
+  C:\Users\leoba\anaconda3\python.exe -B -m tools.splendorust_cycle2_downstream_20261129.queue_launcher launch --request "<abs path of that request>" --sha256 976a0d55c12e769817fc152f69b5edad80f1059e48aa216c28a48d5441c70aa9
+- Before launch:
+  - close heavy apps (memory);
+  - pause Windows Update and keep sleep off (release bound to this boot; Patch Tuesday 8 Dec is inside the run);
+  - disk 63 GB free: enough for training (about 5 GB), but live may need up to about 42-53 GB, so free 15-20 GB more before the live phase (about 2 days after launch).
+- Clock: about 13.9 days of model time and 15.9 days in total remain (model cutoff 14 Dec 20:09 Paris, total 16 Dec 20:09 Paris). Worst case training 2 days + live 7 days fits.
+- Storage: the approved route references many older outputs folders (live4096, training4096, search512, EF8A external_opponent_search, independent_data, ...), so nothing in outputs/ is safely deletable without a full reference audit. Root temp folders are only about 70 MB.
+
+## Cycle 2 collection COMPLETE and accepted — 30 November 2026, 18:49 Paris
+
+- Driver PREP/collection/scientific_recovery_c201_01 finished: driver_result.json status passed (18:49:54), 4352 completed games (272 cells x 16), actual exit code 0, clean exit with an empty, fully accounted Job, cleanup_errors [], observer passed. The untracked-member risk did not recur.
+- Last cell c271 accepted 16:02; collection_acceptance phase 16:02-18:49. Payload binds acceptance (da5f04e6...), collection_result (phases/collection_acceptance/worker/component_result.json, b99d0668...), c137_exact_reproduction, c157_rerun_comparison and c201_rerun_comparison (35d03d87...).
+- Nothing is running now. No coordinator was waiting, so training has NOT started. The downstream adaptation (handover/queue for the c201 collection request 9d48aeda...) is not done yet; launching it needs reviews and the user's go-ahead.
+- Disk: 26 GiB free on C: (99% used) after collection. Check training's space needs before launch.
+
+## c201 restart LAUNCHED — 29 November 2026, 20:09 Paris (built, reviewed and prepared 19:40-20:08)
+
+The user chose the Claude Code advisor to build it ("You build it") and approved the launch ("i want to have the process running in the background just as before, do what you think is best"). The advisor launched it from the user's unsandboxed Terminal-panel PowerShell (tab c1): launch receipt c0921ed5..., driver and observer started 20:09:35.
+
+- c201 rerun comparison PASSED at 20:21:29: scientific_recovery_c201_01/c201_rerun_comparison.json, passed_exact_reproduction, 16 games, 854 plies, every header and all 11 fields identical. The driver went on to c201_replay, audit and then c202.
+
+- Route: rerun all of c201 into DATA/amended_recovery_c201_01/c201 and compare all 16 games against the finished originals: header, ply count, both paths on every ply and the 11 fields, 854 plies. A mismatch stops the run, with no second attempt. Then c202-c271 and final acceptance. Original clocks are inherited (phase cap 4 Dec 21:58:56 Paris; global ceiling 16 Dec 20:09:08).
+- Code (new files only): tools/splendorust_cycle2_20261125/{reproduction_c201,pipeline_recovery_c201,launch_recovery_c201,failed_batch_c201}.py and tests/test_recovery_c201.py (26 passed). The pipeline and launch modules are copies of the 20261129 versions, changed only in the c201 lines.
+- Diagnosis: PREP/collection/recovery_c201_01/failed_complete_c201.json (3fc64af7...). The extra process was pid 14164, created 15:48:13.548 during lane_0 service start-up, exit code 0, program unknown. 203 other collect phases had 18 Job members; c201 had 19.
+- The stopped driver's own forced cleanup failed with the same untracked-member error (custody None). reproduction_c201.validate_prior_cleanup accepts exactly that one recorded error. The driver, the observer and all 19 c201 phase identities must be absent.
+- Stage PREP/collection/recovery_c201_01/scientific_freeze01.json (fc4771c9...) is the c157 stage plus recovery_contract and 6 added sources. Review: PREP/reviews/collection_c201_rerun_contract01.json, a fresh independent Claude reviewer: APPROVE WITH NON-BLOCKING NOTES.
+- Driver request: PREP/collection/scientific_recovery_c201_01/driver_request.json, sha256 9d48aeda88cdb64e4e807c30af1991ad012776353a8f2e361efb47e73889ba3e. Launch from the repo root:
+  C:\Users\leoba\anaconda3\python.exe -B -m tools.splendorust_cycle2_20261125.launch_recovery_c201 launch --request "<abs path of that request>" --sha256 9d48aeda88cdb64e4e807c30af1991ad012776353a8f2e361efb47e73889ba3e
+- No coordinator is waiting. A future coordinator must use launch_recovery_c201.validate_driver_exit, re-run reproduction_c201.compare_batch(COPY), and find c157_rerun_comparison under scientific_recovery_20261129_01. succession_recovery_20261129 and the downstream queue/handover still hard-code the c157 route.
+- Residual risk: the untracked-member failure can recur, including at the final driver-level exit after acceptance.
+- Downstream candidate (separate work, untracked): R1 database wait set to 90 s, S1 30 s cleanup floor, S2 60 s clean-exit waits, S3 clock-less boundary. 22 downstream tests passed. Its handover must still be redone for the c201 collection request.
+- Never open DATA/cells/c201/coordinator.sqlite directly. A 19:44 read created -shm/-wal side files; the main file is unchanged and is the only one bound.
+
+## Cycle 2 collection STOPPED at c201; waiting coordinator stopped itself — 29 November 2026, 15:59 Paris (found 19:40)
+
+- Collection driver PREP/collection/scientific_recovery_20261129_01 exited FAILED at 15:59:31. This recovery accepted 44 cells (the c157 rerun passed its comparison, then c158-c200), so c000-c200 are done: 201 of 272. Nothing is running.
+- Failing phase: phases/c201_collect (started 15:47). All 16 c201 games finished (complete_ready.json in all four lanes, about 15:59:11). Then lane_0's clean service close failed at tools/splendorust_cycle2_collection_20261125_v3/service.py:97, "Job process accounting includes an untracked member": over its life the lane's Windows Job counted more processes than the custody observed (normal members are the service, the native and the native's conhost, 3). The forced abort then failed the same check.
+  - First occurrence in cycle 2 (about 800 lane closes). There are no Application or System error events between 15:45 and 16:02, so it was not a crash report. The extra short-lived process is not identified, and the Job counts were not saved.
+  - Evidence: DATA/cells/c201/epoch_0000/failure.json and lane_0/failure.json. Lanes 1-3 have no failure.
+- Replacement coordinator PREP/succession_recovery_20261129/scientific_driver01 read the failed collection result and stopped itself at 15:59 ("Failed or alien driver result stops succession"): exit code 1, empty accounted Job, no intents, delegations or downstream folders.
+  - So the Monday retirement deadline in docs/engineering/cycle2_downstream_review_20261129.md section 4 no longer applies.
+  - The downstream candidate's handover.verify_retirement expects a forced retirement with result None, so it no longer matches this predecessor. Its handover must be redone for a self-stopped predecessor and the new collection request.
+- Next step: a c201 rerun recovery like the c157 one, after the user decides who builds it. The collection cap is about 4 Dec 22:00 Paris. The remaining 71 cells take about 20-24 h at the recent pace of about 3 cells per hour. Releases are bound to this Windows boot, so do not reboot.
+
 ## Cycle 2 collection RESUMED by c157 rerun recovery — 29 November 2026, 03:20 Paris
 
 The user asked the Claude Code advisor to resume itself ("actually resume yourself for now please"). The advisor built the route, an independent fresh Claude reviewer approved it, and the advisor launched it from the user's unsandboxed Terminal-panel PowerShell. All writes are new, no-overwrite files. The original failed batch, the first recovery driver (scientific_recovery_20261128_01) and both earlier queues stay recorded as FAILED.
