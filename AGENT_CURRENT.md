@@ -1,3 +1,168 @@
+## cycle2_r0 ADOPTED as working reference and teacher; cycle-3 plan DRAFTED (not approved) — 4 December 2026, 23:55 Paris
+
+- The user approved adoption after the advisor's summary: "let's adopt it". EF8A stays the permanent anchor;
+  larger_r0 stays preserved as cycle2_r0's parent. Nothing launched; no next cycle authorized.
+- Adoption record (new package, read-only apart from one new receipt):
+  outputs/splendorust_cycle2_adoption_20261204_01/adoption.json, sha256
+  0be3dc5aa7ad22659cbcfbc59544a44f4cf2cada007fc56f20a3826a6daeed0b, 6,721 bytes, schema
+  splendor_working_reference_adoption_v2. Written by tools/splendorust_cycle2_adoption_20261204/adoption.py
+  (preview, then publish; exclusive, no overwrite; mirrors cycle 1's tools/splendorust_cycle2_20261125/adoption.py).
+  - Binds PREP/live_recovery_20261201/recovery_acceptance_scientific_driver02.json (c8bb0b97…), the R2 stage
+    prepared02/scientific_freeze.json (1d23f81c…), cycle-2 plan.json (ac2f5cc2…) and the predecessor adoption (d2ea7b06…).
+  - cycle2_r0 exact identity: tensor digest b1cfd8a0b8aa839dd365524d93878b467145d00b4c87adaeae79d1362ff1a323;
+    state export PREP/live/downstream_c201_01/prepared/effective/checkpoints/cycle2_r0/<digest>/checkpoint_manifest.json
+    (bbe30d7e…); model.bin 0a342b31…; source checkpoint fit_r0/worker/checkpoints/7111/checkpoint.pt (71670d7e…);
+    research profile profiles/cycle2_r0/research/legacy_p3_q512.json (1601c2ed…).
+  - Checks: the R2 implementation plan binds that exact export and profile; the services in all five main cells
+    loaded cycle2_r0 only under b1cfd8a0…; the 1,000 accepted pairs reproduce pooled 0.53875; cycle2_r0 0.5220 > 0.5,
+    so the frozen sanity rule (own_observed_score_strictly_above_50_percent) passes, computed by this record;
+    EF8A bytes unchanged. individual_r0_superiority_established False, best_seed_selection False.
+  - Note: prepared_clone03 also holds a folder named cycle2_r0/1965afb0… (larger_r0's weights, used only for the
+    clone qualification). It is NOT the adopted model.
+- Draft next-cycle plan for the user's approval: docs/strategy/splendorust_third_learning_cycle_20261204.md.
+  Same recipe as cycle 2 with cycle2_r0 as teacher and opponent; predesignated cycle3_r0; recovery fixes built into new
+  cycle-3 packages before launch. Open decisions: approve the plan; an optional 800-game descriptive cycle2_r0 vs EF8A
+  check after cycle 3's live test (advisor recommends it); storage.
+- BLOCKER for any new run: C: has about 31 GB free (137 GB on 1 Dec). A measured, receipted cleanup proposal is
+  needed first; it requires the user's explicit yes.
+- Nothing committed.
+
+## R2 COMPLETE AND ACCEPTED: cycle 2 proven better than larger_r0 (2,000 games) — 4 December 2026, 19:50 Paris
+
+- The acceptance phase passed at 18:54 (status `passed_final_live_science`). Fresh byte-integrity closure:
+  572,735 files, 15.86 GB hashed, path sets exact, absences retained, metadata stable.
+- Driver wrote driver_result.json at 19:00 and observed_driver_exit.json at 19:05. Observer result `passed` at 19:05.
+  No python processes remain.
+- Recovery acceptance recorded by the advisor at about 19:48. It ran acceptance_recovery.record with the observer's
+  driver_request item (c05254e7…). It wrote PREP/live_recovery_20261201/recovery_acceptance_scientific_driver02.json:
+  sha256 c8bb0b97c742f5e12ce1609bbd1ee05fa3922cc29f6b84ea25235bc54fe4411c, 179,488,271 bytes; status `passed`,
+  retries 0, automatic_promotion False, next_cycle_launched False.
+- Final result: 2,000 games; stop `superiority`, classification `proven_better`; pooled 0.53875,
+  sequential interval 0.50668-0.57071 against larger_r0. Advisor conversion about +27 Elo (about +5 to +50).
+- Descriptive, from the accepted pairs: cycle2_r0 0.5220, cycle2_r1 0.5555 (500 pairs each).
+  - The frozen specification names the adoption sanity rule (designated r0's own observed score strictly above 50%),
+    but this cycle-2 acceptance output does not compute a separate sanity field.
+  - The advisor checked it from the accepted pairs: 0.5220 > 0.5, so it holds.
+- Adopting cycle2_r0 as the working reference is the user's decision; nothing was promoted and no next cycle started.
+- The boot-bound release restriction has ended, so a reboot and Windows Update are allowed again.
+- Nothing committed.
+
+## R2 final acceptance phase running (full byte-integrity closure) — 4 December 2026, 18:30 Paris
+
+- The `acceptance` phase (worker 17568, started 16:11) runs acceptance.analyze(final=True). It recomputes the same
+  sequential result and re-verifies the bytes of the whole physical closure: closure.final plus
+  FreshContentEpoch.verify_closure over every artifact from every phase.
+- Its mode cap is 48 h (contracts.py), so it ends by 6 Dec 16:11 at the latest; the overall phase cap is 8 Dec 14:22.
+- At 18:30 it had read 39.8 GB at about 7 MB/s, with many small file operations, and was clearly progressing.
+  The total size is unknown, so there is no reliable ETA.
+- Still pending: the driver exits, then acceptance_recovery.record. No reboot until the driver and observer have exited.
+
+## R2 look 5 (2,000 games): STOP — superiority, `proven_better`; driver acceptance running — 4 December 2026, 16:26 Paris
+
+- Official frozen driver output, `look_2000/worker/component_result.json`:
+  - pooled 0.53875 over 1,000 pairs; sequential interval 0.50668-0.57071 (lower critical value 2.942);
+    superiority_pass True; stop True, stop_reason `superiority`, classification `proven_better`; status `passed_live_look`.
+  - Descriptive: cycle2_r0 0.5220, cycle2_r1 0.5555 (500 pairs each). Designated r0's own score > 0.5, so the
+    sanity condition holds (the driver's acceptance output will state it formally).
+  - Advisor Elo conversion: pooled about +27 Elo (interval about +5 to +50); r0 about +15, r1 about +39. Not driver output.
+- Block 5 timings: play 01:12-07:19, audit 07:35-13:12, replay 13:54-14:12, block 14:36-15:41, look_2000 16:10-16:11.
+- The `acceptance` phase started 16:11 (worker 17568). Driver 66868 and observer 13444 are still alive.
+- Next, after observed_driver_exit.json appears in scientific_driver02:
+  run tools/splendorust_cycle2_live_recovery_20261201/acceptance_recovery.record(<driver_request.json artifact>).
+  It writes PREP/live_recovery_20261201/recovery_acceptance_scientific_driver02.json.
+- No automatic promotion. Adopting cycle2_r0 is the user's decision.
+
+## R2 status: block 5 played; advisor preview says look_2000 should stop for superiority — 4 December 2026, 10:13 Paris
+
+- Driver 66868 and observer 13444 alive; every phase `passed`, all stderr empty.
+- main_04_play 01:12-07:19 (6.1 h); all 400 games ended naturally, no failures or timeouts. Audit started 07:35.
+- Advisor preview, read-only and NOT a driver output. It reads the 400 main_04 game.json files
+  (pair score = sum of candidate_points2 / 4). The same method reproduces all 200 block-4 pair scores of look_1600.
+  - Block 5: pooled 0.5350; cycle2_r0 0.5200, cycle2_r1 0.5500 (100 pairs each).
+  - Cumulative 1,000 pairs: pooled 0.53875. Replicated look_2000 interval 0.5067-0.5707 (lower critical value about 2.94),
+    so superiority should pass; r0 cumulative 0.5220 > 0.5, so the sanity check should pass.
+  - The official decision is the driver's look_2000 after the audit, replay and block checks pass.
+- Expected: audit ends about 12:30-13:30, look_2000 about 14:30-16:00, then the driver's acceptance phase.
+  After the driver exits, run acceptance_recovery.record for scientific_driver02.
+- Memory: Firefox closed; free RAM 10.8 GB, free commit 22.4 GB.
+
+## R2 status: look 4 (1,600 games) = continue, just short of the bar; block 5 playing — 4 December 2026, 01:30 Paris
+
+- Driver 66868 and observer 13444 alive; every phase `passed`, all stderr empty.
+- Block 4 timings: play 08:58-15:47 (games done 14:01), audit 16:05-22:00 (5.9 h, slowest so far),
+  replay 22:43-23:01, block 23:16-00:22, look_1600 01:10-01:12 (16.2 h total).
+- look_1600: pooled 0.53969 over 800 pairs, interval 0.4991-0.5801 (lower critical value 3.297);
+  superiority needs lower > 0.5, so it missed by about 0.001. stop False, reason continue; conditional power 0.985.
+  - Descriptive per block (pooled): 0.566, 0.516, 0.554, 0.5225.
+  - Descriptive per candidate, cumulative: cycle2_r0 0.5225, cycle2_r1 0.5569 (400 pairs each).
+    In block 4 alone r0 scored 0.4575 and r1 0.5875. Not a result.
+- Advisor arithmetic, not a driver output: at look_2000 (about 1,000 pairs, critical value 2.925) the pooled
+  score needs about 53.25%, so block 5 alone about 50.4% or better.
+- main_04_play started 01:12. look_2000 expected about 13:30-17:30 on 4 Dec. Remaining 5 blocks at about 16 h
+  would end about 7 Dec morning; the phase cap is 8 Dec 14:22.
+- Memory: free RAM 3.7 GB, free commit 6.8 GB (lowest so far); Firefox 11.5 GB private (56 processes).
+  Advised closing Firefox; nothing was closed or changed by the advisor.
+- Advisor simulation (pure Python, not a driver output): it reproduces the driver's look_1600 lower critical value
+  3.2975 and conditional power 0.985 exactly. Chance the run ends with superiority plus r0 sanity (r0 own score > 50%):
+  about 99% with a flat prior; 99.4% if the true score is the 17 Elo target; 91% at 51%; 72% even at exactly 50%,
+  because the first 800 pairs are already banked. Stop at look_2000 in about 80-93% of runs. Technical failures are
+  not included.
+
+## R2 status: block 4 audit running; memory headroom shrinking — 3 December 2026, 20:18 Paris
+
+- Driver 66868 and observer 13444 alive; all phases passed, stderr empty.
+- main_03 games all complete at 14:01; play result 15:47; audit started 16:05, no result yet at 20:18.
+  look_1600 expected about 23:00-23:45.
+- Commit 57.0 of 65.8 GB (free 8.7 GB; it was 31 GB on 2 Dec 18:55).
+  - Firefox private 11.4 GB (48 processes), msedgewebview2 3.7 GB, OneDrive 2.9 GB, explorer 2.3 GB.
+  - All three python processes total 0.81 GB during the audit; play peaked at 3.2 GB.
+  - Pagefile 34.8 GB allocated, 3.1 GB used.
+  - Advised the user to close Firefox; nothing was closed or changed by the advisor.
+
+## R2 status: look 3 (1,200 games) = continue; block 4 nearly played — 3 December 2026, 13:18 Paris
+
+- Driver 66868 and observer 13444 alive; every phase `passed`, all stderr empty.
+- Block 3 timings: play 19:19-01:39 (games done 00:05), audit 02:01-06:56, replay 07:13-07:28,
+  block 07:47-08:39, look_1200 08:57 (13.6 h total).
+- look_1200: pooled 0.54542 over 600 pairs, interval 0.4911-0.5994 at critical value 3.78; stop False, reason continue;
+  conditional power 0.978. Descriptive: cycle2_r0 0.5442, cycle2_r1 0.5467 (300 pairs each).
+- Advisor arithmetic, not a driver output: at look_1600 the pooled score needs about 54.1%, so block 4 alone about 52.6%.
+- main_03_play started 08:58; 359/400 games complete at 13:17. look_1600 expected about 22:00-23:00.
+- Memory: free RAM 4.0 GB, free commit 14.9 GB; Firefox 6.6 GB.
+
+## R2 status: look 2 (800 games) = continue; block 3 games all played — 3 December 2026, 01:01 Paris
+
+- Driver 66868 and observer 13444 alive; every phase `passed`, all stderr empty.
+- look_0800 (created 19:18): pooled 0.54125 over 400 pairs, interval 0.4597-0.6220 at critical value 4.62;
+  superiority/harm/futility all False; stop False, reason continue; conditional power 0.93.
+  - Descriptive: cycle2_r0 0.5475 (200 pairs), cycle2_r1 0.5350 (200 pairs). Not a result.
+- main_02_play_e0000 started 19:19. All 400 game.json files were written by 00:05 (game.json is written at
+  game completion, after the last move). The play phase's closing pass was still running at 01:01.
+- Memory: free RAM 3.7 GB, free commit 13.3 GB; Firefox back to 11.9 GB (53 processes). Advised closing it.
+
+## R2 status: blocks 1-2 PASSED, look 1 (400 games) = continue — 2 December 2026, 18:56 Paris
+
+- Driver 66868 and observer 13444 alive; every phase so far `passed`, all stderr empty. Free commit 31 GB.
+- Block timings (play / audit / replay / block):
+  - main_00: 15:48-23:16 / 23:28-~05:00 / 05:04 / 05:29-06:37; look_0400 at 06:50 (about 15 h).
+  - main_01: 06:50-12:29 / 12:40-17:22 / 17:38-17:52 / 18:02-18:51 result, commit in progress at 18:56 (about 12.5 h).
+  - A whole block takes about 12-15 h, not the 7.5-9 h advisor chat estimate (it omitted the ~5 h audit).
+  - If all 9 looks run: about 7 more blocks, ending around 6 Dec; the phase cap is 8 Dec 14:22.
+- look_0400 (frozen driver output, `worker/component_result.json`): pooled 0.56625 over 200 pairs,
+  interval 0.397-0.731 at critical value 6.54; stop False, reason continue; conditional power 0.94.
+  - Descriptive split: cycle2_r0 0.5875 (100 pairs), cycle2_r1 0.5450 (100 pairs). Not a result; the early bar is strict.
+- Futility can first apply at 800 games (futility_min_pairs 400). Next look: look_0800.
+
+## Brief written: batched network evaluation (speed); nothing launched — 2 December 2026
+
+- `docs/engineering/splendorust_batched_evaluation_brief_20261202.md`, written at the user's request ("Yes, write brief").
+  - It authorizes preparation only. Phase 0 measurements wait until the R2 driver exits.
+- Corrects the advisor's 1 Dec chat suggestion that in-process CPU inference would give a several-fold speed-up.
+  - The network is a 6-layer, width-256 transformer over 31 tokens: 4,780,883 parameters, about 0.30 GFLOP per position.
+  - CPU calls are mostly arithmetic.
+- Main hypothesis: large fixed GPU batches (DirectML, RX 7800 XT) fed by many concurrent games, with per-batch vectorised host work.
+- Phase 0 gate: at least 5x the four-lane CPU network throughput, with B-invariant exact outputs; below 2x, park it.
+
 ## Recovery R2 RUNNING: operational cell PASSED, main block 1 playing — 1 December 2026, 14:22–15:52 Paris
 
 - R2 launched at 14:22 on prepared02 (frozen stage 1d23f81c…) after the user's own "Yes, relaunch".
