@@ -1,3 +1,62 @@
+## Checks Step 0 part 1 RUN: one read call explains the slow checks (read-only probes) — 5 December 2026
+
+- Approved by the user ("ok let's do both"), part 1 only. No part 2, no coordinator.sqlite, no frozen file or evidence
+  touched, nothing committed. Probe: tools/splendorust_check_probe_20261205/probe.py; results:
+  outputs/splendorust_check_probe_20261205_01 (12 runs, 6 conditions x 2 rounds, no failures). Full write-up:
+  docs/engineering/splendorust_check_overhead_brief_20261205.md, section "Step 0 results".
+- Cause: the frozen live helpers `common.read` (common.py:86) and `shared_records._read_bound` (shared_records.py:71,76)
+  read every file with `stream.read(256*MiB+1)`. On this Windows machine a read costs about 0.17 ms per MiB *asked
+  for*, almost all kernel CPU time: 46 ms for a 6.5 KB move file, against 0.03-0.1 ms for a normal read.
+- The probes reproduce the in-run costs. Frozen code against read fixed in memory, CPU 8:
+  - game-record step: 51 -> 4.8 ms per move;
+  - verify_game: 135 -> 38 ms per move;
+  - compaction: 170-177 -> 22-23 ms per record.
+
+  Results were identical in all 12 runs (rows, verdicts, compaction output hashes).
+- Answers:
+  - CPU time, not waiting (CPU share 0.85-0.97);
+  - new option A0 (fix the read request) dominates: about 5 h of the 9.6 h of checks per R2 block (block 14.5 -> about 9-10 h);
+  - A3 (parallel on performance cores) comes next;
+  - A1 is smaller;
+  - throttling makes no difference (±5%);
+  - efficiency cores are 1.2-1.9x slower, so checks belong on performance cores;
+  - not NTFS compression; not antivirus.
+- Collection is not affected (its code uses read_bytes). The audit split (5.3 h -> about 1.7-2.8 h) is a code-count
+  estimate; the new package's qualification on saved blocks should measure it.
+
+## Checks brief WRITTEN (cheaper checks, same guarantees); nothing run — 5 December 2026
+
+- Written for the speed work: `docs/engineering/splendorust_check_overhead_brief_20261205.md`. Brief only: no freeze,
+  no runs, nothing launched or committed. Measured from saved timestamps and code reading only.
+- R2, from phase, lane and 2,000 game.json timestamps: a 400-game block averaged 14.47 h, with games played for 4.88 h (34%).
+  - Mean per block:
+    - closing pass 1.58 h (lane service-log compaction 1.18, outer rebuild of 400 game records 0.40);
+    - audit 5.29; replay 0.26; block check 0.96;
+    - six full-scope driver hash passes, including the two commits, 1.48;
+    - play tail 0.42.
+  - Final acceptance 2.7 h, reading about 48 GB to verify 15.9 GB.
+- Cycle-2 collection (cells c000-c136): a 16-game cell took 18.5 min.
+  - Checks after play took 6.7 min (36%), and the play tail 1.4 min (8%).
+  - This replaces the older 26-30% figure, which came from the 5 Nov EF8A-era collector.
+- Causes found in the code and re-checked:
+  - every move is verified three times: audit.py:104, audit.py:146-148 via verifier.py:85, and the block's owner.py:92;
+  - validate_stage re-hashes 2,826 frozen files (805 MB) on every call;
+  - six fresh full-scope hash passes per block;
+  - the fixed lane split specs[lane::4] (lane.py:94) causes the tail;
+  - every check phase is pinned to CPU 8 (frozen allowed_modes).
+- Unexplained: observed per-item costs are 3-10x what the code predicts, and the slowdowns in blocks 4-5 track memory
+  pressure. So the first step is a profile (Step 0).
+- Recommended: one new versioned package keeping every check and record. It would add:
+  - read-once (A1), in-process reuse (A2) and parallel checks on idle cores (A3);
+  - a cheaper and stronger final acceptance (E);
+  - lanes taking the next unplayed game (C1);
+  - a quiet machine (D1).
+- Estimates: block 14.5 to about 7 h; a 3,600-game test about 130 to about 65 h; collection with checks overlapping the
+  next cell (C3) 18.5 to about 11-12 min per cell.
+- Not recommended for cycle 3: overlapping live blocks (needs a new statistical qualification), auditing during play,
+  dropping repeated passes (B).
+- Next: the user decides whether to run Step 0. It needs a go-ahead and a quiet machine.
+
 ## Cycle-3 draft REVISED after review of the advisor comments (still not approved) — 5 December 2026
 
 - The advisor comments (`docs/strategy/splendorust_speed_priorities_and_cycle3_comments_20261205.md`) were re-checked
