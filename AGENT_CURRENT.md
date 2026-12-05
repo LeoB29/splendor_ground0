@@ -1,3 +1,36 @@
+## Cycle-3 draft REVISED after review of the advisor comments (still not approved) — 5 December 2026
+
+- The advisor comments (`docs/strategy/splendorust_speed_priorities_and_cycle3_comments_20261205.md`) were re-checked
+  against saved evidence; all checkable numbers held. R2 block times 15.0/12.5/13.6/16.2/15.0 h (72.4 h; about 24 h of play).
+  The power table was re-run on the frozen live4096_sequential_v1 code (cross-checked on 300 paths; reproduces stats01 at
+  +17 Elo, 81.5% against 81.6%). Elo chain +27 +15 = +42 (about 56%); seed gap 1.54 SE.
+- User: "Yes, update draft". `docs/strategy/splendorust_third_learning_cycle_20261204.md` now adds:
+  - likely test length (at +15 Elo: about 2,800 games on average, 80% chance past 2,000), so the cycle-3 live time cap must
+    fit a full 3,600-game run (about 140-150 h at R2 speed; R2's cap was 168 h);
+  - non-pass meanings fixed in advance (futility/unresolved: cycle2_r0 stays reference, no plain rerun of the recipe);
+  - speed-work rules: user-set time box; cheaper checks first (profile the audit: block 4 stored 112,229 files for
+    22,340 moves in about 5.9 h); audit games during their own block so the frozen barrier stays (removing
+    barrier_before_next_block would need a new statistical qualification); no GPU route in cycle 3;
+  - R2 move times over 109,230 moves: median 2.9 s, 99.9% under 7 s, max 34 s, none over 60 s;
+  - EF8A 800-game check: detects a collapse, cannot size cycle 2's gain; reading fixed in advance (pause if the
+    interval's upper end is below 53.9%); before cycle 3 if the live code changes, otherwise after or not at all.
+- Open decisions: approve the plan; time box; EF8A check; storage measurement. Nothing launched or committed.
+
+## Advisor note: speed-up priorities and cycle-3 comments — 5 December 2026
+
+- Written: `docs/strategy/splendorust_speed_priorities_and_cycle3_comments_20261205.md`. It authorizes nothing.
+- The user plans to try speed improvements before starting cycle 3.
+- Advisor priority order:
+  1. cheaper checks (they were about 2/3 of R2 live time and about 1/4 of collection; the player is unchanged);
+  2. GPU large-batch evaluation, starting with Phase 0 measurement;
+  3. network inside the Rust search process (only per-call overhead; perhaps 10-30%).
+- R2 gaps between phases grew from about 1.1 h to about 2 h per block; worth explaining in the checks brief.
+- Cycle-3 draft comments:
+  - write down in advance what a non-pass means (power table in the note);
+  - run the EF8A check before cycle 3 as a shakedown;
+  - the expected total over EF8A is about +42 Elo (about 56%), not +55;
+  - time-box the speed work and bind any GPU route explicitly.
+
 ## cycle2_r0 ADOPTED as working reference and teacher; cycle-3 plan DRAFTED (not approved) — 4 December 2026, 23:55 Paris
 
 - The user approved adoption after the advisor's summary: "let's adopt it". EF8A stays the permanent anchor;
