@@ -17,6 +17,12 @@ They explain the gap that §2.7 left open, and they change the order of work in 
 Part 2 (profiling a whole phase in place) was not run and is not needed for the main
 question.
 
+**Update, 6 December 2026: A0 has been qualified** (read-only, on all five R2 main
+blocks and the operational cell). Same verdicts and proofs as R2; every tampering case
+refused. Measured per block: audit 5.29 h down to 1.15 h (alone) or about 2 h (four at
+once), block check 0.96 h down to 0.26-0.44 h. A block would take about 8.3 h, or about
+10.4 h in the safe case, against 14.5 h. Details: section "A0 qualification results".
+
 ## In short
 
 - **Where the time goes.** In the cycle-2 live test (R2) a 400-game block took 14.5 h on
@@ -177,6 +183,164 @@ about 400–590 ms of that.
 **Part 2 is not needed for this question.** The audit split above is an estimate. Running
 the new package's equivalence qualification on saved blocks (§6) measures it directly,
 without opening any coordinator.sqlite in place.
+
+## A0 qualification results (read-only, 5–6 December 2026)
+
+**Verdict: A0 passed.** On all five R2 main blocks and on the operational cell, the checks
+gave the same verdicts and the same proofs with A0 as R2 recorded. Every tampering case was
+still refused. The measured timings below replace the §8 estimates for the parts that were
+measured. Approved by the user ("Yes, start A0"); read-only; no coordinator.sqlite opened; no
+frozen file, setting or evidence changed; nothing committed.
+
+**What was run.**
+- New versioned package `tools/splendorust_checks_v2_20261205/`:
+  - `reads.py`: the two A0 read helpers and their in-process binding. The frozen
+    `common.py` and `shared_records.py` hashes are pinned; binding refuses on any mismatch.
+  - `placement.py`: one performance core per worker.
+  - `guard.py`: blocks any write under the repository outside the run's output root, and
+    any coordinator.sqlite or sqlite access.
+  - `faults.py`: the tampering cases. `qualify.py`: the runner. `tests/`: unit cases.
+- **The A0 read.**
+  - The first request is the open file's size plus one byte.
+  - A 64 KiB read then confirms the end of the file, and 1 MiB pieces follow if the file grew.
+  - It returns exactly the bytes `stream.read(256*MiB+1)` returns: same 256 MiB cap and
+    refusal, same gzip detection, same strict JSON, same hash of the same bytes.
+- **Every worker:** a windowless child process with `verify_runtime_sources()` at startup,
+  pinned to one performance core, with the guard on.
+- **Runs** (all under `outputs/`):
+  - `splendorust_checks_v2_20261205_tests_01`: 50 unit counterexamples, and the frozen
+    package's own tests run with and without A0;
+  - `..._ops02`: operational cell, frozen reads then A0, 10 tampering cases, and a kill test
+    (`..._ops01` is invalid, see "Limits"; `..._smoke01` is a smoke run);
+  - `..._main01`: main_00 to main_03 with A0, four at once on CPUs 2, 4, 6 and 8;
+  - `..._main02`: main_04 with A0, alone on CPU 8.
+- **Each main run re-did, from saved R2 records:**
+  - the closing proof of each of the block's 4 service lives;
+  - the rebuild of all 400 game records;
+  - the full audit (22,122–22,340 moves);
+  - the block check (400 games).
+
+  The old reader was not re-run on the main blocks; R2's own timings serve as "before".
+
+**Equivalence.**
+
+| Check | Result |
+|---|---|
+| Audit (5 main blocks; operational epoch 1) | Same as R2's saved result, except the one difference declared in advance: the audit's file list now also includes the block's `epoch_0000/capsule.json` (operational: `epoch_0001/capsule.json`), written after the original audit. All original entries identical and in the same order. |
+| Block check (5 main blocks; operational) | Identical to R2's saved result. |
+| Closing proofs (20 main lives, 111,250 records; 8 operational lives) | All pass. Both original compressed byte streams exact in every life. |
+| Game records (2,000 main games; operational) | Every rebuilt record equals the saved `game.json`. |
+| Operational cell, frozen reads against A0 | Same results from both. |
+| Frozen package's own tests | Same outcomes with and without A0 (8 pass; 6 blocked by the guard in both runs). |
+
+**Declared in advance** (recorded in each run's `plan.json`):
+- the audit file-list difference above, allowed only for files created after the original
+  audit;
+- three live guards are skipped because they open coordinator.sqlite: the lane's coordinator
+  handle, the audit's reuse guard, and the closed-snapshot read. The saved coordinator
+  snapshot is used instead;
+- results are compared in memory instead of being published;
+- the run's time and parent checks are replaced by the harness's own;
+- temporary audit spool files go to the run folder;
+- operational cell only: only the last epoch is re-derived; the earlier one is authenticated
+  through the saved previous audit.
+
+**Tampering cases (operational cell, A0): all 10 refused**, each at a frozen check:
+
+| Case | Refusal |
+|---|---|
+| Byte flipped on disk in a move file | "Exact unchanged bound artifact" |
+| Two moves swapped | "Exact unchanged bound artifact" |
+| Byte flipped in a transport, a service link or an input | "Changed retained shared-record input" |
+| Byte flipped in a game record (block check) | "Missing artifact or parent directory" |
+| Byte flipped after hashing, before parsing: move file | JSON error |
+| Byte flipped after hashing, before parsing: service link | "Changed retained shared-record input" |
+| Move file missing | file not found |
+| Extra file in the move folder | "Move directory contains only immutable files" |
+
+- **Kill test:** the worker was killed mid-audit. No result was written, and the run was
+  marked failed.
+- **Unit counterexamples (all passed):**
+  - a file of exactly the cap reads, and one byte over is refused (plain and gzip);
+  - a file changed after it was opened is refused;
+  - a folder replaced by a link is refused;
+  - wrong size hints never change the bytes.
+
+**Measured timings.**
+
+Hours per block. R2 is the in-run mean from §1.1, with its range in brackets. "Alone" is
+main_04 on CPU 8 with nothing else running. "Four at once" is the range for main_00 to
+main_03.
+
+| Step | R2 (old reader) | A0 alone | A0, four at once |
+|---|---|---|---|
+| Audit | 5.29 (4.70–5.91) | 1.15 | 1.91–1.98 |
+| Block check | 0.96 (0.82–1.10) | 0.26 | 0.42–0.44 |
+| Game-record rebuild, 400 games | 0.40 | 0.07 | 0.07 |
+| One service-log rebuild, one life | about 0.42 (25 min, efficiency core) | 0.06–0.08 | 0.06 |
+
+- **Audit per move:** 185 ms on main_04 alone, against 911 ms for the same block in R2.
+- **Operational cell, both readers on CPU 0:**
+  - audit 438 s → 84 s;
+  - block check 452 s → 83 s;
+  - closing 116 s → 15 s;
+  - games 31 s → 5 s.
+- **Memory:** peak 0.63 GB per main worker. On the operational cell: 0.08 GB with A0, 0.35 GB
+  with frozen reads.
+- **Running four at once cost about 70% more time per block:**
+  - CPU time rose (audit about 4,400 s against 3,520 s alone);
+  - the workers also waited on each other (audit wall time 7,050 s against about 4,400 s of CPU).
+
+  Parallel checks (A3) will therefore gain less than the core count suggests.
+- **About 25% of A0's audit CPU time (alone) is still kernel time.** Code reading points to
+  path checks and hashing in 1 MiB pieces. A 64 KiB variant ("A0b") was not tried.
+
+**What this means per block (for re-sizing the cycle-3 live time cap).**
+
+| Phase (h per block) | R2 | A0, checks alone on a performance core | A0, safe case | Basis |
+|---|---|---|---|---|
+| Play, including tail | 4.88 | 4.88 | 4.88 | not affected by A0 |
+| Lane closing | 1.18 | 0.15–0.25 | 1.18 | Measured rebuild 3.5 min on a performance core. Lanes close in parallel on efficiency cores (1.6–1.9 times slower), two rebuilds each. Applies only if A0 is also bound inside the lanes; the safe case assumes it is not. |
+| Game-record rebuild | 0.40 | 0.07 | 0.12 | measured; safe case on an efficiency core |
+| Audit | 5.29 | 1.15 | 1.98 | measured: alone / four at once |
+| Block check | 0.96 | 0.26 | 0.44 | measured: alone / four at once |
+| Replay | 0.26 | 0.26 | 0.26 | not measured |
+| Driver passes and commits | 1.48 | 1.48 | 1.48 | not measured (driver run skipped by the user's decision, 6 December) |
+| Look and startup | 0.03 | 0.03 | 0.03 | |
+| **Block total** | **14.47** | **about 8.3** | **about 10.4** | |
+
+- R2's blocks varied from 12.5 h to 16.2 h (about 13% either side of the mean). A cap sized from
+  these figures needs a similar margin.
+- The driver passes mostly hash through their own routine, not the two A0 helpers. They are
+  kept at R2's figure here. This errs on the long side, which is the safe direction for a
+  cap.
+
+**Limits and gaps.**
+- **Not measured:**
+  - the driver passes (1.48 h) and the replay (0.26 h);
+  - final acceptance (2.7 h, once per test).
+- **Timed alone on one block only** (main_04).
+- **Lane closing:** whether A0 is bound inside the live lanes is a decision for cycle 3's
+  stage contract.
+- **For real use, cycle 3 needs a new versioned stage contract.**
+  - It names where the A0 helpers are bound (check phases; lane closing; final acceptance)
+    and which performance cores are used.
+  - It needs its own approval.
+  - Today's frozen in-run checks already used CPU 8, a performance core.
+- **Not re-run:** 6 of the frozen package's own tests. They create throwaway
+  coordinator.sqlite files, which the guard blocks. They were blocked identically with and
+  without A0.
+- **The operational cell's epoch-0 audit cannot be re-derived** on today's grown folder tree,
+  with either reader. In `..._ops01` both refused at the same frozen check, so ops01 is
+  invalid as qualification. Only the last epoch is re-derived from ops02 onwards (declared).
+- **Skipped live guards:** they need coordinator.sqlite. They are unchanged frozen code that
+  A0 does not touch.
+- **Disk-cold reads** (files not in the Windows cache) were not tested separately. One
+  main_04 life took 288 s against about 210 s for the others, probably a cold read.
+
+**Cycle-4 candidates** (per the user's decision of 5 December): A1, A2, A3, B (only with
+the user's explicit yes), C1–C4 and E. A0b (hashing in 64 KiB pieces) is a possible small
+addition.
 
 ## 1. Where the time goes (measured)
 

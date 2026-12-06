@@ -1,3 +1,38 @@
+## A0 check package QUALIFIED (read-only): same verdicts and proofs, audit and block check about 4 times faster — 6 December 2026
+
+- Approved by the user ("Yes, start A0", relayed 5 Dec). Read-only on saved R2 records; no coordinator.sqlite opened;
+  no frozen file, setting or evidence changed; no game or live run; nothing committed.
+- Package (new, versioned): tools/splendorust_checks_v2_20261205/ (reads.py, placement.py, guard.py, faults.py,
+  qualify.py, tests/). Full write-up: docs/engineering/splendorust_check_overhead_brief_20261205.md, section "A0
+  qualification results".
+- **Equivalence passed** on all five R2 main blocks (outputs/splendorust_checks_v2_20261205_main01 and _main02) and the
+  operational cell (_ops02, frozen reads and A0 both):
+  - audit identical to R2's saved result apart from one difference declared in advance (the block's capsule.json,
+    written after the original audit, now appears in the audit's file list);
+  - block check identical;
+  - all 28 closing proofs pass;
+  - all game records identical.
+- **Fail-closed:** 10 of 10 tampering cases refused at frozen checks, the kill test passed, and 50 of 50 unit
+  counterexamples passed (exact-cap file reads, cap+1 refused, file changed after opening refused, link refused).
+- **Measured per block, A0 against R2's in-run mean:**
+  - audit 5.29 h -> 1.15 h alone on one performance core (main_04), or 1.91-1.98 h with four blocks checked at once;
+  - block check 0.96 h -> 0.26 h alone, or 0.42-0.44 h four at once;
+  - 400-game record rebuild 0.40 h -> 0.07 h;
+  - one service-log rebuild 25 min -> 3.5-4.8 min.
+- **Block total, for re-sizing the cycle-3 live time cap:** about 8.3 h if checks run alone on a performance core and A0
+  is also bound in the lane closing; about 10.4 h in the safe case (busy machine, lane closing unchanged); against
+  14.5 h in R2. Blocks varied by about 13% either side of the mean in R2.
+  - Not measured, kept at R2's figures: driver passes (1.48 h; driver timing run skipped by the user's decision on
+    6 Dec) and replay (0.26 h). Final acceptance not measured.
+- **Before real use:** cycle 3 needs a new versioned stage contract that says where the A0 helpers are bound (check
+  phases, lane closing, final acceptance) and which performance cores are used. That needs the user's approval.
+- **Other gaps:**
+  - 6 frozen package tests cannot run under the no-sqlite rule; they were blocked the same way with and without A0;
+  - the operational epoch-0 audit cannot be re-derived on today's grown tree (_ops01 refused with both readers; only
+    the last epoch is re-derived from _ops02 on);
+  - three live guards that open coordinator.sqlite were skipped (declared).
+- Cycle-4 candidates, unchanged: A1, A2, A3, B (user's explicit yes only), C1-C4, E; plus A0b (hash in 64 KiB pieces).
+
 ## Checks Step 0 part 1 RUN: one read call explains the slow checks (read-only probes) — 5 December 2026
 
 - Approved by the user ("ok let's do both"), part 1 only. No part 2, no coordinator.sqlite, no frozen file or evidence
