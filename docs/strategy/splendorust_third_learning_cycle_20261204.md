@@ -1,9 +1,29 @@
-# Third learning cycle: draft plan for approval
+# Third learning cycle: plan (approved by the user on 6 December 2026)
 
-4 December 2026, revised 5 December 2026. **DRAFT. Not approved.** This note authorizes
-nothing: no code freeze, measurement, collection, training, live play or storage
-cleanup. It is the advisor's proposal for the user to approve, change or reject. It
-does not change any historical experiment, frozen package, bound document or evidence.
+4 December 2026, revised 5 and 6 December 2026.
+
+**APPROVED by the user on 6 December 2026: "ok, approve cycle 3 as written"** (said in
+the check-overhead session, which relayed it; the words were confirmed in that session's
+transcript).
+- **Approved text:** this file as it stood at the time, sha256
+  `c7ed5490dbf8e06c6953e759b25828c6ecdb6b5951db24f3d6fbe4e1a266f6e1` (18,810 bytes, last
+  written 6 December 01:37). Later edits only record this approval and later decisions,
+  each marked with its date.
+- **What it settles:** decision 1 below, which includes the live time cap. The approved text
+  recommends keeping R2's 168 h cap, and the check-overhead session told the user it read
+  "as written" that way, so the cap is 168 h unless the user says otherwise.
+- **What it does not do:**
+  - freeze any code or launch any stage. Independent review and a source freeze still come
+    before each stage, and only passed acceptance with clean actual exits releases the next
+    one;
+  - decide where A0 is bound in the cycle-3 stage contract, lane closing included. *Decided
+    separately by the user later on 6 December: bound in lane closing too (see "Speed work
+    before cycle 3").*
+  - answer decision 2 (time box).
+- It does not change any historical experiment, frozen package, bound document or evidence.
+
+Before approval this note read: "DRAFT. Not approved. This note authorizes nothing: no
+code freeze, measurement, collection, training, live play or storage cleanup."
 
 The 5 December revision folds in the reviewed comments of
 `docs/strategy/splendorust_speed_priorities_and_cycle3_comments_20261205.md`. The user
@@ -85,6 +105,27 @@ would take about 140–150 h including final acceptance. R2's live phase had a 1
 **The cycle-3 live time cap must be sized for a full 3,600-game run at measured block
 times**, not at cycle 2's actual length.
 
+**Re-sized from A0's qualification (6 December 2026).** A0's measured block times are in
+the "A0 qualification results" section of
+`docs/engineering/splendorust_check_overhead_brief_20261205.md`. Driver passes, replay and
+final acceptance were not measured and are kept at R2's figures. Full 3,600 games (9 blocks)
+plus final acceptance (2.7 h):
+
+| Assumption | Per block | 3,600 games, with final acceptance |
+|---|---|---|
+| A0, checks alone on a performance core, A0 also in lane closing | about 8.3 h | about 77 h |
+| A0, safe case (busy machine, lane closing unchanged) | about 10.4 h | about 96 h |
+| A0 safe case plus R2's block-to-block spread (+13%) | about 11.8 h | about 109 h |
+| Without A0, R2's mean block | 14.5 h | about 133 h |
+| Without A0, R2's slowest block | 16.2 h | about 149 h |
+
+- **Advisor's recommendation: keep R2's 168 h cap.** It covers a full 3,600-game run even
+  at R2's slowest block speed, so it holds if A0 is not bound or delivers less than
+  measured. A stop at the cap would waste the cycle, and a longer cap costs nothing when
+  the run is faster. With A0 a full run would take about 3.2–4.5 days instead of about 6.
+- A tighter cap of about 120 h would also cover the A0 safe case with the spread, but not
+  a run at R2's speed.
+
 ## What a non-pass means (decided now, before any data)
 
 - **Proven better:** the adoption decision as usual. Nothing is promoted automatically.
@@ -113,6 +154,14 @@ added mid-run:
 - **Live play** stopped at its first move: the clock check compared two different Windows
   clocks on Python 3.12. The accepted R2 route uses one clock (perf_counter). Run the real
   admitted-decision path on the real interpreter before freezing.
+- **End-to-end shakedown before the live stage is frozen and launched** (user, 6 December
+  2026; replaces the 800-game EF8A check, see decision 3). Run the new cycle-3 live route,
+  with A0 wired in and the cycle-2 fixes, on the real interpreter, for a few dozen games
+  through the whole chain: play, lane closing, audit, block check and final acceptance. It
+  takes a few hours. Advisor's reading: its games are a shakedown only and do not count
+  toward the cycle-3 test.
+  The decision does not approve cycle 3, build or freeze any package, settle where A0 is
+  bound, or launch any run.
 - **Recovery R1** failed at its first write: an output folder lay outside the publisher's
   allowed boundary. Test that every output path is publishable before freezing.
 
@@ -126,6 +175,59 @@ not an estimate.
 
 The user wants to try speed improvements first. To keep cycle 3 a clean repeat:
 
+- **Decided by the user on 5 December 2026:** "ok let's keep it for cycle 4, focus on A0
+  before cycle 3, and code the GPU route when cycle 3 runs".
+  - **Before cycle 3: A0 only.** A0 is the cheaper-checks fix from
+    `docs/engineering/splendorust_check_overhead_brief_20261205.md`: stop asking Windows
+    for 256 MiB on every file read, and place check work on performance cores. It is built
+    in a new package and qualified read-only on the saved R2 blocks (user: "Yes, start
+    A0"). Estimated effect: a 400-game live block from about 14.5 h to about 9–10 h, a
+    3,600-game live test from about 130 h to about 85 h. Re-size the live time cap from
+    A0's qualification numbers once they exist. Other check options (parallel checks,
+    read-once, faster final acceptance, shared game queue, collection overlap) wait for
+    cycle 4 unless the user adds them.
+  - **A0 qualified on 6 December 2026** (read-only, all five R2 main blocks and the
+    operational cell; commit 5a31e03). Same verdicts and proofs as R2, with one declared
+    audit file-list entry (each block's `capsule.json`, written after the original audit).
+    All 10 tampering cases were refused and the kill test passed. Measured per block:
+    audit 5.29 h to 1.15 h alone (about 1.9–2.0 h with four blocks at once), block check
+    0.96 h to 0.26–0.44 h, game-record rebuild 0.40 h to 0.07 h. Block total about 8.3 h,
+    or about 10.4 h in the safe case, against 14.5 h. The live cap is re-sized in "What the
+    live test is likely to do".
+  - **Before real use A0 needs a new versioned cycle-3 stage contract.** It names where the
+    A0 helpers are bound (check phases, game-record rebuild, final acceptance, and whether
+    lane closing) and which performance cores are used. It needs the user's approval, then
+    the usual independent review and source freeze. Its first real run is the end-to-end
+    shakedown (decided 6 December, see decision 3), not the 800-game EF8A check.
+  - **Decided by the user on 6 December 2026: A0 is bound in lane closing as well**
+    ("yes, bind A0 in lane closing too", said in the check-overhead session on its
+    recommendation). A0 is therefore bound in:
+    - the check phases (audit and block check);
+    - the game-record rebuild;
+    - final acceptance;
+    - lane closing.
+
+    Notes for the stage contract and its review (from the check-overhead session):
+    - **Already covered:** the qualification ran `shared_records.verify` with A0 on all 28
+      lives. That rebuilds both service-log streams through the same record generator that
+      compaction uses, and every rebuilt stream matched the original byte for byte. Deleting
+      duplicates reads nothing.
+    - **The shakedown must cover:**
+      - the compaction path itself (compact, verify, delete) running with A0 inside a live
+        lane process;
+      - final acceptance, which was neither timed nor re-run with A0 in qualification.
+    - **Cores:** the lane-closing estimate (about 0.15–0.25 h per block) assumes lane
+      closing stays on the lane controllers' efficiency cores (CPUs 12–15), as in R2. Only
+      the check phases move to performance cores. If the contract changes lane placement,
+      the estimate changes.
+    - **Not covered by this yes:** the contract text, its review, the source freeze and any
+      launch.
+  - **GPU route: cycle 4.** Phase 0 read GO: 19.9x network throughput at batch 256, a
+    ceiling, not whole-game speed. Phase 1 (batched GPU evaluation service) is coded while
+    cycle 3 runs. Code and model-free tests only; no timing or GPU measurements while a
+    cycle-3 stage is running, above all during the live test, where timeouts count as
+    losses. It enters cycle 4 only after its own qualification and a CPU-against-GPU check
+    on cycle2_r0.
 - **Time box.** The user sets a fixed period for the speed work before it starts.
   Only improvements qualified within it enter cycle 3; the rest wait for cycle 4.
 - **Prefer speed-ups that leave the player unchanged.** Cheaper checks are the main one:
@@ -159,14 +261,39 @@ cleanup. Next step: measure where the space went, then propose a receipted clean
 established pattern (delete bulk game data, keep all records, never delete anything a
 frozen contract names). That cleanup needs its own explicit yes.
 
+**Done on 5 December 2026** (user: "Yes, delete them"): receipts in
+`outputs/storage_cleanup_20261205_01`. 2,435,507 files deleted, 117.6 GB freed. C: now has
+about 146.7 GB free (136.6 GiB), against about 131 GiB needed at the start of cycle 3. The
+margin is only about 6 GiB, so check free space again just before launch.
+
 ## Decisions for the user
 
 1. **Approve the cycle as written**: same recipe, cycle2_r0 as teacher and opponent,
    predesignated cycle3_r0, the non-pass meanings above, and a live time cap sized for
-   3,600 games.
-2. **Time box for the speed work**: how long, before cycle 3 starts.
+   3,600 games. *6 December: the advisor recommends keeping R2's 168 h cap (see "What the
+   live test is likely to do").*
+   - **Approved by the user on 6 December 2026:** "ok, approve cycle 3 as written". The live
+     time cap is 168 h (see the approval note at the top).
+2. **Time box for the speed work**: how long, before cycle 3 starts. *Scope decided on 5
+   December: A0 only before cycle 3 (see "Speed work before cycle 3"); no duration set.
+   6 December: A0 is qualified. What remains is its cycle-3 stage contract, which is
+   cycle-3 engineering, so a separate time box may no longer be needed unless the user adds
+   speed work.* Not answered when cycle 3 was approved on 6 December.
 3. **Direct check against EF8A**: a fixed 800-game, descriptive-only comparison of
    cycle2_r0 against EF8A, with no stopping rule and no adoption role, about 1.5 days.
+   - **Decided by the user on 6 December 2026: not run before cycle 3.** Its engineering
+     role is taken over by a short end-to-end shakedown of the new live route (see "What
+     changes: engineering only"). The check-overhead session made the recommendation and
+     the user replied "ok let's do as you recommend, go". The reasons given:
+     - the scientific reading would almost never fire. A pause needs a score of about 50% or
+       less, against about 56% expected, which is under 1% if cycle2_r0 is as expected;
+     - the check's real job before cycle 3 was a low-stakes first run of the new live code.
+       A0's logic is already proven on all five saved blocks. What is untested is the wiring:
+       the new versioned packages, where A0 is bound, output paths and the real interpreter.
+       A short run tests that in a few hours instead of about a day.
+   - The check may still be run **after** cycle 3, against both cycle2_r0 and cycle3_r0.
+     That is not decided; it stays a later choice for the user.
+   - The notes below record how the recommendation evolved before the decision.
    - What it can show: whether cycle2_r0 has fallen back against the anchor, for example
      by learning to beat larger_r0 specifically. Expected about 56%, ±3.4 points (±24 Elo).
    - What it cannot show: how much cycle 2 added. +27, +42 and +55 Elo all lie within
@@ -179,13 +306,21 @@ frozen contract names). That cleanup needs its own explicit yes.
        it is then the new code's first real run at low stakes. It adds about 1.5 days
        before cycle 3, and the new live code must be ready first.
      - **after cycle 3**, or not at all, if cycle 3 reuses R2's live route unchanged.
+   - *Note, 5 December:* A0 changes the live code, so under this recommendation the
+     check would run before cycle 3, as A0's first real run. Still the user's decision.
+   - *Note, 6 December:* A0 is qualified read-only. Run before cycle 3, this check would
+     need the A0 stage contract approved, reviewed and frozen first. At A0 speed its two
+     400-game blocks would take about 17–21 h plus final acceptance, instead of about 1.5
+     days.
 4. **Storage**: may the advisor measure disk use now and bring a cleanup proposal?
+   *Done on 5 December (see "Prerequisite: disk space").*
 
 ## Outside this cycle
 
 The faster-evaluation work (`docs/engineering/splendorust_batched_evaluation_brief_20261202.md`)
-stays a separate engineering task. Its Phase 0 measurements could be approved separately
-now that R2 has exited. A GPU route would only enter a later cycle after qualification.
+stays a separate engineering task. Phase 0 ran on 5 December and read GO: 19.9x network
+throughput, a ceiling, not whole-game speed. Phase 1 is coded while cycle 3 runs, and
+the GPU route enters cycle 4 at the earliest, after its own qualification.
 Recipe, network size, search budget, six-world, GPU and external-opponent changes are also
 outside this cycle. So are the pre-reveal token-return/noble restriction and the
 forced-pass/deadlock conventions. No automatic fourth cycle or promotion.

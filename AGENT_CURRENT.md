@@ -1,3 +1,165 @@
+## Cycle-3 SCIENTIFIC COLLECTION LAUNCHED 6 Dec 20:21 (+01:00); 216 h cap Tue 15 Dec 20:21; expected ~Thu 10 Dec morning — 6 December 2026
+
+- **Cycle clock:** PREP3/cycle/cycle_clock.json 99b6db83… and cycle_boot_identity.json eb7fca9c…, written
+  2026-12-06T11:26:39Z on boot windows:7e4440055f87ef118e969f713fc29610. 21-day ceiling 2026-12-27T11:26:39Z, 19-day
+  model ceiling 2026-12-25T11:26:39Z. A reboot now ends cycle 3 (every stage refuses; nothing resets the clock).
+- **Windows Update:** the user paused it at 11:26Z until 2026-12-27T11:25:58Z, 41 s before the 21-day ceiling (user
+  chose "Pause, start today" over patching first, after the security trade-off was explained). If the schedule slips
+  towards 27 Dec, remind the user to extend the pause by a week; resume updates as soon as cycle 3 finishes. Sleep on
+  AC is off. Defender is on.
+- **Launch tab:** the user's Terminal-panel tab "cycle3 launch": probe exit 0 (not in a Job), preflight can_launch true.
+- **Detached fixture (runbook steps 8-10):** request collection/detached_fixture01/driver_request.json 345d3329…, launched
+  with the hash-pinned frozen launcher (receipt e9786f69…), driver exit 0 in ~25 s, observer gone; self-check
+  accept-fixture wrote qualification.json 59208024…. Independent exit/ownership/absence validation (required order
+  step 2): reviews/collection_detached_fixture01_validation.json 0ed913f5… passed, no blocking findings (fresh agent).
+- **4-game qualification (steps 11-12) LAUNCHED 12:34 (+01:00):** request collection/actual_qualification01/
+  driver_request.json 7f4c85f8… (12 h stage clock), receipt e443f0fb…. All seven phases passed; driver exit 0 at
+  12:55 (~21 min). observed_driver_exit.json 83aac687…. Self-check accept-qualification: qualification_check.json
+  4a28b5c6… (4 engineering games in outputs/splendorust_cycle3_collection_20261206_01/engineering01/cell, 208 committed
+  moves, 0 scientific games). Independent closeout reviews/collection_actual_qualification01_closeout.json ee3d2fda…
+  PASSED, no blocking findings (fresh agent; 62 process identities absent, 208 replays equal, exact cycle2_r0
+  b1cfd8a0…). Custody: c137 1 settle retry among the 1,464 kept reads (of 40,049), 0 unsettled; c201 0 untracked
+  members in 28 proofs; c157 not exercised. validate_stage on qualification_freeze01 still passes after doc edits.
+- **In progress (user: "Stay here"):**
+  - prebuilt one-cell rerun: designed in design section 8, BUILT as tools/splendorust_cycle3_rerun_20261206/ (8.8;
+    67 tests pass; frozen packages unchanged); per-incident runbook
+    docs/engineering/splendorust_cycle3_rerun_runbook_20261206.md. Independent package review running; its record
+    PREP3/reviews/rerun_package01.json will be the package's pin (do not edit the package after it);
+  - runbook 15 done: PREP3/collection/scientific_contract01.json 34193042… (stage digest 05f30ec6…); runbook 16 done:
+    reviews/collection_scientific_contract01.json 1b0fbea6… (fresh reviewer: passed, production_launch_approved, no
+    blocking; contract differs from the qualification freeze only in purpose, operation, 216 h and the five bindings).
+    Reviewer notes: ~23 h slack before the 19-day model ceiling if collection, training and live each ran to their caps
+    (expected far less); no edits to bound packages/runtime (anaconda) during the run.
+  - rerun package review: PREP3/reviews/rerun_package01.json 83f6564d… PASSED, no blocking; it pins all 11 package files
+    (the pin). Non-blocking N1: diagnose admits some unclean stops (a worker crash with no result.json, pending
+    failure files, service startup_failure.json, and chained tracebacks where only the last line is matched, e.g. a
+    replay mismatch followed by c201 on abort). No unverified data can reach the corpus (full rerun, comparison, replay,
+    audit and 272-audit acceptance remain), but until fixed the incident reviewer (rerun runbook R3) must do those
+    checks by hand, as listed in the record's limitations. Also: the chain start is not pinned to scientific_driver01;
+    accept does not check that audit K comes from the amended folder; diagnose writes failed_cell.json before its final
+    re-check.
+- **FROZEN (step 17):** PREP3/collection/scientific_freeze01.json 053e382f5264a503abd5864dc8aae09d847d43d9eabe88c37b941e7883fae123.
+- **LAUNCHED (runbook 19-20, user: "Launch now"), from the Terminal tab "cycle3 launch":**
+  - probe: not in a Job, breakaway_child_in_any_job 0; preflight: can_launch true, in_job false, cycle_clock
+    valid_same_boot, free 142.6 GiB (need 131);
+  - driver request PREP3/collection/scientific_driver01/driver_request.json
+    b348b850fa105925ab7cf98a0033e57a52c3f48098822820543b211717acd941 (1,417 B); phase_clock.json unix_start
+    1796584877.03 = 2026-12-06T19:21:17Z, 777,600 s, stage = scientific_freeze01 053e382f…; hard cap Tue 15 Dec 20:21:17
+    (+01:00);
+  - hash-pinned frozen launch; receipt launch_receipt.json 6591791a219b48c699bb490e3232acabc71eefdd74cf12979a7e6f9dbe20263a;
+    observer alive, driver released, c000_collect running at 20:21:59;
+  - expected ~84 h at cycle 2's ~18.6 min per cell (272 cells, 4,352 games) = about Thu 10 Dec 08:40.
+  - At launch the user had NOT closed Firefox (7.2 GB / 31 processes; 7.1 GB physical memory free). Watch for memory
+    pressure; a stop is fail-closed and the rerun route covers only the declared causes.
+- **Monitoring (read-only):** `collection_stage status --root collection/scientific_driver01` (the root is relative to
+  PREP3). A session watcher polls it every 5 min and logs to the session's task output; it stops on driver exit, a
+  phase in any state other than passed/running, or observer loss.
+- **Training package BUILT and REVIEWED (7 Dec 02:32; user: "Start it"):** design
+  docs/engineering/splendorust_cycle3_training_design_20261206.md (Route A through the frozen R3 root; section G =
+  decisions). Glue package tools/splendorust_cycle3_training_stage_20261206 (GL3); the trainer TR3 exists only as GL3's
+  bridge render (8 pinned cycle-2 trainer files, 39 declared edits) and must NOT be created at its forced path
+  tools/splendorust_cycle3_training_20261206 until the collection's final acceptance and closeout with no rerun pending
+  (a rerun recomputes its source closure; the running stage is unaffected). Tests 417 passed, 8 skipped ("after" the
+  collection). Review 01 FAILED (B1: request inputs not compared with the admission; record kept, 123409c9…, refused by
+  GL3); fixed; review 02 PASSED, no blocking: PREP3/reviews/training_package02.json
+  0c42bde19210f7aca1b934ed49ffa7a043d7902f14f06aaf03d1777c64f6d193 (the pin; GL3 check_package_review accepts it). The
+  second review was shortened at the user's request: only B1, the render and the tests were re-checked; the other fixes
+  were read, not tested. Runbook draft: docs/engineering/splendorust_cycle3_training_runbook_20261206.md.
+  Preflight refuses training after about 2026-12-16T11:26Z (48 h training + 168 h live before the model ceiling).
+- **Next:** on driver exit 0, runbook 21 (accept-scientific self-check) and an independent closeout. On a stop: the rerun
+  runbook R0 (preserve everything; do not relaunch). During the run, code and model-free tests only, no GPU or timing
+  measurements, no edits to bound packages or the anaconda runtime: rerun package v2 (fix N1 and the other findings,
+  missing tests, new package review), the training package (design 8.7: accept a scientific or rerun acceptance), the
+  live route with A0 (lane closing included) and its short end-to-end shakedown. GPU Phase 1 coding may start under
+  the same limits.
+- **Live route BUILT, not reviewed or frozen (7 Dec, A0 session):** `tools/splendorust_cycle3_live_20261207/` (LV3):
+  declared-edit copy of R2 (`bridge.verify()` passes: 71 edit sites in 21 files, 12 copies byte-identical) plus admission,
+  stage, shakedown and CLI modules; 129 model-free tests pass. A0 bound as source edits of `common.read` and
+  `shared_records._read_bound` (checks, game-record rebuild, final acceptance, lane closing); CPU map unchanged from R2
+  (services 0/2/4/6, lanes and lane closing 12-15, checks on CPU 8). Stage contract for the user's approval, with 7 open
+  questions: `docs/engineering/splendorust_cycle3_live_design_20261207.md`; runbook
+  `docs/engineering/splendorust_cycle3_live_runbook_20261207.md`; reviewer notes in the shared notes folder
+  (cycle3_live_build_notes.md). The 40-game shakedown runs AFTER training acceptance with the real candidates, on a
+  quiet machine, then one independent review, freeze and launch (latest live start 2026-12-18T11:26:39Z).
+  The user accepted the recommended answers to the 7 open questions on 7 Dec ("Yes, accept them"; recorded at the end
+  of the design doc); the contract as a whole is put to the user with the post-shakedown review.
+
+- Continues in the A0 session (check-overhead, local_0966cb2f) at the user's request; the planning session handed over
+  (its note: side-session-notes/.../cycle3_handover_from_planning.md) and no longer edits cycle-3 files.
+- User decisions (6 Dec): cycle 3 approved as written ("ok, approve cycle 3 as written"; approved bytes c7ed5490…
+  reconstructed exactly and stored at outputs/splendorust_cycle3_preparation_20261206_01/approval/); no 800-game EF8A
+  check before cycle 3, a short end-to-end run of the new live route instead; A0 bound in lane closing too; collection
+  plan "Yes, go".
+- Design: docs/engineering/splendorust_cycle3_collection_design_20261206.md (sections 7.1-7.6 record every build
+  decision). Runbook for the qualification stage: docs/engineering/splendorust_cycle3_collection_runbook_20261206.md.
+- New packages (uncommitted): tools/splendorust_cycle3_20261206 (root), tools/splendorust_cycle3_collection_20261206
+  (collector), tools/splendorust_cycle3_qualification_20261206 (qualification-only, never in a stage).
+  - Built as byte-checked copies of the accepted cycle-2 route with declared edits (bridge.py; 19 copies, 44 edit
+    sites; `python -B -m tools.splendorust_cycle3_20261206.bridge verify` passes). No frozen file edited.
+  - Fixes: c137 bounded settle of the Job list (5 s); c157 90 s database wait (downstream database.py); c201 kept
+    fail-closed, every Job read now records member pid/name/parent/creation time.
+  - teacher.py binds the exact cycle2_r0 export (refuses the prepared_clone03 "cycle2_r0" clone holding larger_r0).
+  - plan.py (seeds 202612061/2, bootstrap 202612063, approval block), reservation.py (6,160 targets, scan includes
+    cycle 2), cycle_clock.py, stage_preparation.py (453-file closure), collection_stage.py (prepare/freeze/driver/launch).
+  - Tests: final bytes root 173, collector 111 + 3 skipped, qualification 31 (315 passed).
+- Checks passed (outputs/splendorust_cycle3_preparation_20261206_01/qualification/): teacher identity 282/282 R2
+  cycle2_r0 decisions identical; collector counterexamples 16/16; same play 212/212 plies of cycle 2's engineering
+  games identical.
+- Done on the real tree (PREP3 = outputs/splendorust_cycle3_preparation_20261206_01), runbook steps 2-6:
+  - cycle/plan.json 32768a6a…; reservation01/binding.json 3ac46875… (6,160 targets, 0 collisions, scan includes
+    cycle 2);
+  - collection/prepared01/qualification_contract.json 001c6b73… (stage digest 1b108383…; 1,212 local + 1,278 runtime
+    files; 0 runtime rebindings);
+  - reviews/collection_qualification_contract01.json 8abbe927… (fresh independent reviewer: approved, no blocking
+    findings, 10 non-blocking; listed in design 7.8);
+  - collection/qualification_freeze01.json 8a55cce2d7a6b79c6a26141dce97fc43c48a86eb88acf51e5700b19662c94e51.
+- The scientific-stage glue IS built and sits inside the frozen bytes (any fix to it needs a new qualification
+  contract).
+- Launch aid: tools/splendorust_cycle3_launch_probe_20261206/breakaway_probe.py (outside both bound packages; runbook
+  step 6a). `preflight` can_launch looks at the innermost Job only and said true in the Claude tool shell, where a
+  breakaway child is still in a Job. Run the probe in the user's Terminal tab before the clock: exit 0 required.
+- Launches use cycle 2's hash-pinned form (`$S.launch launch --request … --sha256 …`), per review finding 1.
+- Next: with the user present (Windows Update paused, sleep off, no reboot, heavy apps closed), probe in Terminal, then
+  the cycle clock (starts the 21/19-day ceilings, binds the boot), fixture and 4-game qualification from the Terminal.
+  Before the scientific freeze: the prebuilt one-cell rerun (design 4.3 says before the freeze; review finding 2).
+  Training package and live route are not built yet.
+- Nothing committed.
+
+## Cycle 3 APPROVED as written by the user; nothing built, frozen or launched — 6 December 2026
+
+- User, in the check-overhead session (local_0966cb2f), relayed and confirmed in its transcript: "ok, approve cycle 3
+  as written".
+- Approved text: `docs/strategy/splendorust_third_learning_cycle_20261204.md` at sha256
+  c7ed5490dbf8e06c6953e759b25828c6ecdb6b5951db24f3d6fbe4e1a266f6e1 (18,810 bytes, written 6 Dec 01:37). The file now
+  carries an approval note at the top; later edits only record decisions, each dated.
+- Settled (decision 1):
+  - same recipe; cycle2_r0 as teacher and opponent;
+  - 4,096 + 256 new games; two new seeds from cycle2_r0's exact weights;
+  - predesignated cycle3_r0; the non-pass meanings as written;
+  - live time cap 168 h. The approved text recommends keeping R2's cap, and the check-overhead session told the user
+    it read "as written" that way.
+- Also decided on 6 Dec (decision 3): no 800-game EF8A check before cycle 3; a short end-to-end shakedown of the new
+  live route replaces it before the live stage is frozen.
+- **Later on 6 Dec, user decision: A0 is bound in lane closing too.** User, in the check-overhead session (confirmed
+  in its transcript): "yes, bind A0 in lane closing too". A0 is bound in the check phases (audit, block check), the
+  game-record rebuild, final acceptance and lane closing.
+  - Lane closing stays on the lane controllers' efficiency cores (CPUs 12-15), as in R2; only the check phases move to
+    performance cores. The ~0.15-0.25 h per block estimate assumes this.
+  - Qualification already rebuilt both service-log streams with A0 on all 28 lives, byte for byte. The shakedown must
+    still cover compaction (compact, verify, delete) with A0 inside a live lane process, and final acceptance with A0
+    (not re-run or timed in qualification).
+  - Not covered: the contract text, its review, the source freeze, any launch.
+- NOT covered by the cycle-3 approval:
+  - where A0 is bound in the cycle-3 stage contract: since decided, see the bullet above;
+  - independent review and source freeze before each stage; each stage released only on passed acceptance with clean
+    actual exits;
+  - decision 2 (time box), not answered; the draft notes it may no longer be needed.
+- Rules unchanged: corrected two-player rules and `verify_runtime_sources()` in every new worker; new versioned
+  packages only; frozen cycle-2 packages, evidence and bound documents untouched.
+- Before launch: re-check free disk space (about 6 GiB margin over the ~131 GiB need on 5 Dec). When cycle 3 launches,
+  GPU Phase 1 coding may start (code and model-free tests only, no measurements during cycle-3 stages).
+- Nothing built, frozen or launched. Draft and AGENT_CURRENT edits not committed.
+
 ## A0 check package QUALIFIED (read-only): same verdicts and proofs, audit and block check about 4 times faster — 6 December 2026
 
 - Approved by the user ("Yes, start A0", relayed 5 Dec). Read-only on saved R2 records; no coordinator.sqlite opened;
@@ -33,6 +195,43 @@
   - three live guards that open coordinator.sqlite were skipped (declared).
 - Cycle-4 candidates, unchanged: A1, A2, A3, B (user's explicit yes only), C1-C4, E; plus A0b (hash in 64 KiB pieces).
 
+## Speed-work DECISION before cycle 3: A0 only now; GPU route coded during cycle 3, enters cycle 4 — 5 December 2026
+
+- User: "ok let's keep it for cycle 4, focus on A0 before cycle 3, and code the GPU route when cycle 3 runs". This
+  came after the advisor's review of both speed studies (check probe Step 0; batched evaluation Phase 0).
+- **A0 (before cycle 3).** A new check package that stops asking for 256 MiB on every file read and places check work
+  on performance cores. It is qualified read-only on the five R2 main blocks and the operational cell, plus
+  counterexamples.
+  - Started on the user's "Yes, start A0" in the check-overhead session (local_0966cb2f).
+  - Other check options (A1, A2, A3, B, C1-C4, E) wait for cycle 4 unless the user adds them.
+  - Advisor reproduced the cause on a throwaway 6.5 KB file: read() 0.04 ms against read(256 MiB+1) 56 ms. It suggested
+    sizing each read from the open file's length plus one byte, since 1 MiB chunks still cost about 0.2-0.5 ms.
+- **GPU route (cycle 4).** Phase 1 (batched GPU evaluation service) is coded while cycle 3 runs: code and model-free
+  tests only.
+  - No GPU or timing measurements while a cycle-3 stage runs, above all during the live test (timeouts count as
+    losses).
+  - It enters cycle 4 only after its own qualification and a CPU-against-GPU check on cycle2_r0.
+  - Reasons given:
+    - Phase 0's 19.9x is a network ceiling. The Python work around each call (0.84 ms) would need about 17 cores at
+      GPU speed, against 14 on this machine.
+    - The November GPU collector gained only about 8%.
+    - GPU outputs make a separately identified player, which would blur cycle 3's same-recipe question.
+- Cycle-3 draft (`docs/strategy/splendorust_third_learning_cycle_20261204.md`) updated with this decision, the storage
+  result, and a note that A0 makes the EF8A 800-game check A0's first real run (still the user's call). It is still
+  DRAFT and not approved; no time-box duration set.
+- **6 Dec, after A0 qualified:** the cycle-3 draft now has a re-sized live cap table. Full 3,600 games with final
+  acceptance: about 77 h (A0, best case), 96 h (A0 safe case), 109 h (safe case plus R2's +13% spread), against
+  133-149 h at R2 speed. Advisor recommends keeping R2's 168 h cap (covers even R2's slowest block speed). Still the
+  user's decision, as part of approving the cycle. Next engineering step for A0 is its versioned cycle-3 stage
+  contract (needs the user's approval, review and freeze).
+- **6 Dec, user decision (decision 3): the 800-game EF8A check is NOT run before cycle 3.** User, in the check-overhead
+  session: "ok let's do as you recommend, go". It is replaced by a short end-to-end shakedown of the new cycle-3 live
+  route (A0 wired in plus the cycle-2 fixes, real interpreter, a few dozen games through play, lane closing, audit,
+  block check and final acceptance) before the live stage is frozen and launched. Running the EF8A check after cycle 3
+  (against cycle2_r0 and cycle3_r0) stays an open later choice. Not covered by this yes: approving cycle 3, building or
+  freezing packages, where A0 is bound (lane closing or not), launching any run. Recorded in the cycle-3 draft.
+- Nothing launched. Draft and AGENT_CURRENT changes are not committed.
+
 ## Checks Step 0 part 1 RUN: one read call explains the slow checks (read-only probes) — 5 December 2026
 
 - Approved by the user ("ok let's do both"), part 1 only. No part 2, no coordinator.sqlite, no frozen file or evidence
@@ -58,6 +257,114 @@
   - not NTFS compression; not antivirus.
 - Collection is not affected (its code uses read_bytes). The audit split (5.3 h -> about 1.7-2.8 h) is a code-count
   estimate; the new package's qualification on saved blocks should measure it.
+
+## Batched evaluation Phase 0 DONE: predeclared reading GO (best GPU cell 19.9x the CPU reference) — 5 December 2026
+
+- run_02 (user: "Yes, fix and rerun"): outputs/splendorust_batched_eval_20261205_01/run_02/results.md
+  (results.json 5b5b334b…). No failures; whole study root 20.2 MB; about 9 min of phases. Nothing committed.
+- Fix before run_02: the GPU copy of the model is now made inside torch.inference_mode, exactly as in the qualified
+  GPU16 route. This fixed run_01's crash. Also added a `--run-name` option. A no-files smoke check passed first.
+  The protocol, thresholds and checks are otherwise unchanged; 60 model-free tests pass.
+- CPU reference (four lanes on CPUs 0, 2, 4, 6, batch 1): 1,029.1 positions/s (windows 1,032.4 and 1,025.7).
+  - run_01 measured 1,075.7, about 4% higher.
+  - One lane: B1 244, B2 294, B8 346.
+  - Four lanes: B2 1,254, B8 1,430.
+- DirectML on the RX 7800 XT, positions/s and ratio to the CPU reference:
+
+  | B | compiled | eager |
+  |---|---|---|
+  | 8 | 4,017 (3.9x) | 3,375 (3.3x) |
+  | 32 | 13,220 | 12,656 |
+  | 64 | 15,923 (15.5x) | 15,988 (15.5x) |
+  | 128 | 18,521 (18.0x) | 18,380 (17.9x) |
+  | 256 | 20,377 (19.8x) | 20,447 (19.9x, best) |
+  | 512 | 20,016 (19.5x) | 19,970 (19.4x) |
+
+  - Every cell built and ran with no warning or fallback. Every cell is within the GPU probe's tolerances against
+    CPU B1: max abs error 2.9e-5, at most 25% of the tolerance, 0 legal-argmax disagreements.
+  - Every cell is row-invariant except B32 in both implementations: 119/122 of 1,024 rows change with other
+    companions, 2/16 zero-padded rows. So B32 does not qualify.
+  - A second fresh process reproduced every valid invariant cell's outputs byte for byte.
+  - Descriptive only: the best cell is 14.3x the best four-lane CPU window (B8, 1,429.5).
+- CPU row-invariance is again exact at B1 only: B2 453/459 rows change, B8 672/667. So CPU batching would also be a
+  separately identified implementation.
+- Lone CPU search split (all 65 decisions exact vs R2; observer 1.018 pooled, 1.014/1.022 paired):
+  - network forward 82.7% of decision time (4.27 ms per call);
+  - Python host 16.3%;
+  - native search and pipe 1.0%.
+- Meaning: a network-throughput ceiling from saved roots, not whole-game speed, and no strength claim. Live search
+  sends one position per callback, so Phase 1 must gather about 64-256 positions per GPU call from many concurrent
+  searches to use this.
+  - GPU float32 outputs differ from CPU: the route is a separately identified implementation, and may enter a later
+    cycle only after separate qualification.
+
+## Batched evaluation Phase 0 run_01: INCOMPLETE (GPU worker crashed on a code bug); CPU and search parts done — 5 December 2026
+
+- The user approved in this session ("Yes, run it", then "Closed, run it" after two quiet-check refusals at 22% and
+  17.3% CPU that created nothing). Run: outputs/splendorust_batched_eval_20261205_01/run_01/ (results.md,
+  results.json d4f98cc0…; whole study root 9.5 MB). Nothing committed.
+- Reading: INCOMPLETE. The DirectML worker failed after 16 s on its first compiled cell with "Cannot set
+  version_counter for inference tensor". This is a bug in the new package, not a GPU result: it copied the model to
+  the GPU outside torch.inference_mode, then traced inside it. The qualified GPU16 route makes the copy inside
+  inference_mode. Per the protocol it was not retried. A fix and a fresh run_02 need the user's go-ahead.
+- CPU, one lane (CPU 0), positions/s:
+  - B1 257.8, B2 309.2, B8 360.7;
+  - per-round spread under 2%.
+- CPU, four lanes (CPUs 0, 2, 4, 6), positions/s:
+  - B1 1,073.5 and 1,077.9, so the reference is 1,075.7;
+  - B2 1,298.5, B8 1,515.2;
+  - lane start skew at most 1 ms; all windows valid.
+- CPU row-invariance: exact at B1. Not invariant at B2 (453/459 of 1,024 rows change with other companions or
+  slots, 16/16 zero-padded) or at B8 (672/667, 16/16). No row is identical across B1/B2/B8.
+  - So CPU batching would also change outputs: it would be a separately identified implementation, like the GPU.
+- Lone CPU search split (16 R2 openings, search 512, CPU 0):
+  - all 65 decisions (1 warm-up + 4 cells x 16) reproduced R2 exactly;
+  - observer overhead 1.004 pooled, 1.011/0.996 paired (qualified);
+  - mean decision 2.39 s here vs 3.22 s in R2.
+  - Of decision time:
+    - network forward 82.7% (3.86 ms per call);
+    - Python host work 16.3% (callback 9.4%, tensor/list conversion 3.8%, pipe writes 2.2%, other 4.7%);
+    - native search and pipe wait 1.0%.
+  - A lean in-process CPU evaluator could save at most about 17% of decision time.
+
+## Batched evaluation Phase 0 PREPARED (code, tests, two reviews); measurements NOT run, waiting for the user — 5 December 2026
+
+- Task from the cycle-3 planning session: implement Phase 0 of
+  docs/engineering/splendorust_batched_evaluation_brief_20261202.md (measurement only; no games, no training).
+- New package tools/splendorust_batched_eval_20261205/ (common, panel, exactness, stats, observer, runtime, worker,
+  analysis, control, tests). Protocol fixed before any measurement (revised once after review, still unmeasured):
+  docs/engineering/splendorust_batched_eval_phase0_20261205.md. New output root outputs/splendorust_batched_eval_20261205_01/.
+- Model: cycle2_r0 (b1cfd8a0…) via the accepted live loader from the adoption record (0be3dc5a…).
+- Saved inputs (model-free `control prepare`, done): panel/panel.json (8e5cbd88…, 137,930 bytes); the controller
+  refuses any other panel.
+  - 1,024 network inputs from the independently verified cycle-2 training cache (adoption -> commitment ->
+    cache acceptance 4257020d… -> manifest b286e349… -> tokens.raw 5bd76600…, fully hashed); stride rule; tokens and
+    masks only, no targets.
+  - 16 search openings: first two cycle2_r0 moves of the first eight cycle2_r0 games of accepted R2 block main_00,
+    each with its accepted result (all 513 network calls; 2.8-3.6 s per decision in R2).
+- Phases, once each, no retry: CPU one lane (CPU 0; B 1, 2, 8), CPU four lanes (CPUs 0, 2, 4, 6, the R2 model
+  pins), DirectML (compiled and eager primitive network, B 8-512) plus a descriptive second-process repeat, lone CPU
+  search split (control, observed, observed, control over the 16 openings; every result must match R2 exactly;
+  observer gate 1.05 pooled / 1.10 paired).
+  - The CPU route must equal the R2 graph identity, match R2's graph IR after removing TorchScript's per-process
+    `.___torch_mangle_N` counter (R2's copy has _194, so a raw hash match is impossible in a fresh process), and
+    reproduce R2's 11 parity outputs bit for bit.
+  - Timing: each round runs at least 50 batches and at least 5 s, 3 rounds; GC off inside timed loops.
+  - The controller refuses to start unless the machine is quiet (CPU at most 15% over 3 s, no native search binary,
+    no other busy Python), always kills its workers and always writes results.json/results.md.
+- Predeclared reading: CPU reference = four lanes at batch 1 (mean of two 15 s windows). GO if a valid,
+  row-invariant DirectML cell within the GPU probe's numerical tolerances reaches 5x. PARK if all valid invariant
+  cells are below 2x. MIXED otherwise, including a 5x cell that only misses the tolerances. A crash is
+  "incomplete". Thresholds unchanged from the brief.
+- Tests: 60 model-free tests pass. Two independent reviews: the first found a blocker (graph IR hash includes a
+  per-process counter) and nine smaller issues, all fixed; the second found no blocker, and its Ctrl+C/kill fix and
+  four notes are applied.
+- Around 15:00 Paris the machine was not quiet (CPU 32%: browser and a game client), so a run started then would refuse to
+  begin. Close them first.
+- Next: the user's go-ahead, then
+  `python -B -m tools.splendorust_batched_eval_20261205.control run --approved "<user's words>"` (about 20-30 min;
+  uses CPU cores 0, 2, 4, 6 and the GPU; nothing else should run meanwhile).
+- Nothing committed. No frozen file, player, setting or evidence changed.
 
 ## Checks brief WRITTEN (cheaper checks, same guarantees); nothing run — 5 December 2026
 
@@ -91,6 +398,36 @@
 - Not recommended for cycle 3: overlapping live blocks (needs a new statistical qualification), auditing during play,
   dropping repeated passes (B).
 - Next: the user decides whether to run Step 0. It needs a go-ahead and a quiet machine.
+
+## Storage cleanup DONE before cycle 3 (Option 1, plan v2) — 5 December 2026, 13:08 Paris
+
+- User requests: "yes, measure disk use and propose a cleanup", "Option 1", "Run plan pass", then a review asking for
+  two changes, then "Yes, delete them". That yes was also the AGENTS.md preserve-evidence override for these files
+  (as on 21 Nov and 1 Dec).
+- Receipts: outputs/storage_cleanup_20261205_01.
+  - cleanup.py 722c6a64…
+  - plan.json b0da8ba7…
+  - inventory.jsonl.gz 473be0e6…, which lists every file of the 15 folders, kept or deleted, with the reason
+  - protected.json 88c55dd9…
+  - deleted.jsonl 90c3857e…
+  - result.json 69a4869b…
+  - The first plan is in superseded_plan_v1/; it was never used to delete anything.
+- Deleted 2,435,507 files in 11,413 groups (141.9 GB listed), with 0 skipped and 0 errors:
+  - cycle-2 collection: service logs only (715,372 files, 41.9 GB); its game records, sqlite files and records stay;
+  - 12 older studies (29 Oct-14 Nov): logs and game records. search128_resume and proxy_calibration were left
+    untouched, because earlier records name every file in them.
+- Kept after the user's review:
+  - the amended_recovery c137, c157 and c201 folders, whole. Frozen recovery contracts in PREP/collection/recovery_*
+    name them, and they are the only target folders that real contracts name as folders;
+  - service/inference/ logs of 10 cycle-2 cells (c000, c030, c060, c090, c120, c151, c181, c211, c241 and c271;
+    8,966 files, 0.41 GiB). They are the only per-network-call timing (submit, dispatch, completion and queue;
+    513 calls per move) from the current collection setup, kept for the speed work. The forensic and responses
+    logs of those cells were deleted; forensic holds network outputs, not timing.
+- Freed 117.6 GB (109.6 GiB), less than the listed size: 11 of the 15 folders had NTFS compression on (sampled
+  on-disk/listed 0.43-0.80), while the cycle-2 folder did not.
+- C: free went from 29.1 to 146.7 GB (136.6 GiB). Cycle 3 needs about 131 GiB at start, so the margin is only about
+  6 GiB: re-check free space before any launch.
+- Nothing launched.
 
 ## Cycle-3 draft REVISED after review of the advisor comments (still not approved) — 5 December 2026
 
